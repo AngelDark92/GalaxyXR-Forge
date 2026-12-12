@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-12",
+  "title": "Removed two repositories that no longer exist",
+  "items": [
+    "Removed Tony-Klink/GabbleXR-server (Face & eye tracking): the repository returns 404 on GitHub.",
+    "Removed ngocthanhgl/morphe-audit-bot (Tools): the repository returns 404 on GitHub."
+  ]
+}

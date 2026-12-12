@@ -90,6 +90,14 @@ def read_changelog_entry(root, full):
     return next((e for e in log["entries"] if full in " ".join(e.get("items", []))), None)
 
 
+def merge_base(ref):
+    """Commit where this branch left <ref>; a missing one is an error, not a guess."""
+    found = git("merge-base", "HEAD", ref, check=False)
+    if found.returncode != 0 or not found.stdout.strip():
+        raise SystemExit(f"error: no merge base between HEAD and {ref}; fetch full history first")
+    return found.stdout.strip()
+
+
 def main_entries(ref):
     """Repos already on <ref>, read through git so the worktree stays untouched."""
     tree = git("ls-tree", "-r", "--name-only", ref, "--", "catalog.d").stdout.split()
@@ -140,7 +148,8 @@ def repair_news(args):
     """News fallback: rewrite this branch's one new post on main, date kept."""
     branch_news = read_news(ROOT)
     on_main = main_news(args.main)
-    added = sorted(name for name in branch_news if name not in on_main)
+    on_base = main_news(merge_base(args.main))
+    added = sorted(name for name in branch_news if name not in on_main and name not in on_base)
 
     if args.file:
         wanted = Path(args.file.strip()).name
@@ -239,9 +248,13 @@ def main(argv=None):
 
     git("fetch", "origin", "main", check=False)
 
+    # The branch's own additions are what it has beyond its fork point. Comparing
+    # with main alone would count entries main removed since then as additions.
+    base = merge_base(args.main)
     branch_entries = read_entries(ROOT)
     on_main = main_entries(args.main)
-    added = [full for full in branch_entries if full not in on_main]
+    on_base = main_entries(base)
+    added = [full for full in branch_entries if full not in on_main and full not in on_base]
 
     if args.repo:
         wanted = args.repo.strip().lower().removeprefix("https://github.com/").removesuffix(".git")

@@ -1,0 +1,9 @@
+{
+  "repo": "RikuKunMS2/morphe-youtube-xr-patches",
+  "url": "https://github.com/RikuKunMS2/morphe-youtube-xr-patches",
+  "about": "Patches for YouTube XR (Android XR / Snapdragon XR headsets), for use with Morphe — an independent, unaffiliated project.",
+  "license": "GPL-3.0",
+  "release": "v1.0.1",
+  "added": "2026-12-12",
+  "tags": ["app-patches"]
+}

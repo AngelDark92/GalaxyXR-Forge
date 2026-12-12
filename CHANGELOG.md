@@ -7,6 +7,10 @@ Catalog changes, newest first. Generated from [`changelog.d/`](changelog.d/) by 
 - Removed Tony-Klink/GabbleXR-server (Face & eye tracking): the repository returns 404 on GitHub.
 - Removed ngocthanhgl/morphe-audit-bot (Tools): the repository returns 404 on GitHub.
 
+## 2026-12-12 — morphe-youtube-xr-patches added
+
+- Added rikukunms2/morphe-youtube-xr-patches to app-patches.
+
 ## 2026-11-21 — GXR Tools catalog refresh and a source-only AZJ2 SystemUI port
 
 - Renamed aali195/gxr-profiler to aali195/gxr-tools and updated its Tools description for GXR Profiler telemetry and GXR Manager diagnostics, apps, files and settings, with release v2.1.0.

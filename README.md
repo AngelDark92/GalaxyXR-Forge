@@ -4,7 +4,7 @@
 
 **Every community repo for the Samsung Galaxy XR (SM-I610) in one place: root tools, KernelSU modules, streaming drivers, app patches, ports and diagnostics.**
 
-[![community repos](https://img.shields.io/badge/community_repos-69-orange?style=flat-square)](#catalog)
+[![community repos](https://img.shields.io/badge/community_repos-70-orange?style=flat-square)](#catalog)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2ea44f?style=flat-square)](#suggest-a-repo)
 [![GitHub stars](https://img.shields.io/github/stars/AngelDark92/GalaxyXR-Forge?style=flat-square&label=star)](https://github.com/AngelDark92/GalaxyXR-Forge)
 [![last commit](https://img.shields.io/github/last-commit/AngelDark92/GalaxyXR-Forge?style=flat-square)](https://github.com/AngelDark92/GalaxyXR-Forge/commits/main)
@@ -19,7 +19,7 @@
 
 ---
 
-Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-I610`, Android XR): root and kernel tooling, KernelSU modules, PC VR streaming drivers, patched and ported apps, emulation, and diagnostics. Curated `2026-12-12` — 69 repos in 9 groups.
+Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-I610`, Android XR): root and kernel tooling, KernelSU modules, PC VR streaming drivers, patched and ported apps, emulation, and diagnostics. Curated `2026-12-12` — 70 repos in 9 groups.
 
 <a id="catalog"></a>
 
@@ -105,6 +105,7 @@ Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-
 | **[AngelDark92/xr-porting-hub](https://github.com/AngelDark92/xr-porting-hub)**<br>![stars](https://img.shields.io/github/stars/AngelDark92/xr-porting-hub?style=flat-square) ![release](https://img.shields.io/github/v/release/AngelDark92/xr-porting-hub?include_prereleases&style=flat-square&label=release) | Morphe patches for Steam Link VR on Galaxy XR: resolution, colour, mic, tracking, face bridge. |
 | **[logkim1/4XVR-GalaxyXR](https://github.com/logkim1/4XVR-GalaxyXR)**<br>![stars](https://img.shields.io/github/stars/logkim1/4XVR-GalaxyXR?style=flat-square) ![release](https://img.shields.io/github/v/release/logkim1/4XVR-GalaxyXR?include_prereleases&style=flat-square&label=release) | 4XVR video player patched for GXR: HDR tone mapping, memory fix, subtitle controls. |
 | **[Molier/openxr-dispatcher-open](https://github.com/Molier/openxr-dispatcher-open)**<br>![stars](https://img.shields.io/github/stars/Molier/openxr-dispatcher-open?style=flat-square) | Open-source drop-in replacement for the closed OpenXR dispatcher in converted Quest apps. |
+| **[RikuKunMS2/morphe-youtube-xr-patches](https://github.com/RikuKunMS2/morphe-youtube-xr-patches)**<br>![stars](https://img.shields.io/github/stars/RikuKunMS2/morphe-youtube-xr-patches?style=flat-square) ![release](https://img.shields.io/github/v/release/RikuKunMS2/morphe-youtube-xr-patches?include_prereleases&style=flat-square&label=release) | Patches for YouTube XR (Android XR / Snapdragon XR headsets), for use with Morphe — an independent, unaffiliated project. |
 
 <a id="games"></a>
 
@@ -198,11 +199,11 @@ This repo is agent-ready. Start with [`AGENTS.md`](AGENTS.md); [`catalog.json`](
 ## Changelog
 
 - `2026-12-12` — Removed two repositories that no longer exist
+- `2026-12-12` — morphe-youtube-xr-patches added
 - `2026-11-21` — GXR Tools catalog refresh and a source-only AZJ2 SystemUI port
 - `2026-11-15` — Owner-reported AZF3 coverage for the 32 untargeted module records
 - `2026-11-15` — booinspace AZJ2 modules refreshed to the 2026.11.15 release
 - `2026-11-13` — Five more AZJ2 modules and a module-tab audit
-- `2026-11-12` — GXR-Distortion-Profile added
 
 Full history: [`CHANGELOG.md`](CHANGELOG.md) · [site Changelog tab](https://angeldark92.github.io/GalaxyXR-Forge/#changelog).
 
@@ -212,4 +213,4 @@ Full history: [`CHANGELOG.md`](CHANGELOG.md) · [site Changelog tab](https://ang
 - Rooting and module installation carry risk; read the owning project's docs first.
 - No game files, firmware dumps or proprietary binaries are distributed here.
 
-<div align="center"><sub>Curated 2026-12-12 · 69 repos</sub></div>
+<div align="center"><sub>Curated 2026-12-12 · 70 repos</sub></div>

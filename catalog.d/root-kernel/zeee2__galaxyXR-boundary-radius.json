@@ -1,0 +1,9 @@
+{
+  "repo": "zeee2/galaxyXR-boundary-radius",
+  "url": "https://github.com/zeee2/galaxyXR-boundary-radius",
+  "about": "Runtime circular boundary radius control for Samsung Galaxy XR (SM-I610) via KernelSU WebUI—no metamodule, no system mount (skip_mount), and no…",
+  "license": null,
+  "release": "v0.1.0-beta.1",
+  "added": "2026-12-14",
+  "tags": ["boundary", "guardian", "radius", "tuner"]
+}

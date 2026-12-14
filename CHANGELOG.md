@@ -6,6 +6,10 @@ Catalog changes, newest first. Generated from [`changelog.d/`](changelog.d/) by 
 
 - Removed stearnsbq/questlhsync-galaxy-xr (KernelSU modules) and its module record: the repository returns 404 on GitHub. CreoleVR/QuestLHSync stays listed.
 
+## 2026-12-14 — galaxyxr-boundary-radius added
+
+- Added zeee2/galaxyxr-boundary-radius to root-kernel.
+
 ## 2026-12-12 — Removed two repositories that no longer exist
 
 - Removed Tony-Klink/GabbleXR-server (Face & eye tracking): the repository returns 404 on GitHub.

@@ -4,7 +4,7 @@
 
 **Every community repo for the Samsung Galaxy XR (SM-I610) in one place: root tools, KernelSU modules, streaming drivers, app patches, ports and diagnostics.**
 
-[![community repos](https://img.shields.io/badge/community_repos-69-orange?style=flat-square)](#catalog)
+[![community repos](https://img.shields.io/badge/community_repos-70-orange?style=flat-square)](#catalog)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2ea44f?style=flat-square)](#suggest-a-repo)
 [![GitHub stars](https://img.shields.io/github/stars/AngelDark92/GalaxyXR-Forge?style=flat-square&label=star)](https://github.com/AngelDark92/GalaxyXR-Forge)
 [![last commit](https://img.shields.io/github/last-commit/AngelDark92/GalaxyXR-Forge?style=flat-square)](https://github.com/AngelDark92/GalaxyXR-Forge/commits/main)
@@ -19,7 +19,7 @@
 
 ---
 
-Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-I610`, Android XR): root and kernel tooling, KernelSU modules, PC VR streaming drivers, patched and ported apps, emulation, and diagnostics. Curated `2026-12-14` — 69 repos in 9 groups.
+Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-I610`, Android XR): root and kernel tooling, KernelSU modules, PC VR streaming drivers, patched and ported apps, emulation, and diagnostics. Curated `2026-12-14` — 70 repos in 9 groups.
 
 <a id="catalog"></a>
 
@@ -36,6 +36,7 @@ Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-
 | **[booinspace/galaxyxr-root](https://github.com/booinspace/galaxyxr-root)**<br>![stars](https://img.shields.io/github/stars/booinspace/galaxyxr-root?style=flat-square) | Root exploit for AZJ2 firmware using DirtyFrag CVE-2026-43284 |
 | **[compdoge/gxr-ghostlock](https://github.com/compdoge/gxr-ghostlock)**<br>![stars](https://img.shields.io/github/stars/compdoge/gxr-ghostlock?style=flat-square) | GhostLock (CVE-2026-43499) root port for firmware AZF3: source, runbook and prebuilt binaries. |
 | **[diabl0w/DFRoot](https://github.com/diabl0w/DFRoot)**<br>![stars](https://img.shields.io/github/stars/diabl0w/DFRoot?style=flat-square) ![release](https://img.shields.io/github/v/release/diabl0w/DFRoot?include_prereleases&style=flat-square&label=release) | Kernel-module loader that loads KernelSU-GXR without flashing a boot image. |
+| **[zeee2/galaxyXR-boundary-radius](https://github.com/zeee2/galaxyXR-boundary-radius)**<br>![stars](https://img.shields.io/github/stars/zeee2/galaxyXR-boundary-radius?style=flat-square) ![release](https://img.shields.io/github/v/release/zeee2/galaxyXR-boundary-radius?include_prereleases&style=flat-square&label=release) | Runtime circular boundary radius control for Samsung Galaxy XR (SM-I610) via KernelSU WebUI—no metamodule, no system mount (skip_mount), and no… |
 
 <a id="kernelsu-modules"></a>
 
@@ -198,11 +199,11 @@ This repo is agent-ready. Start with [`AGENTS.md`](AGENTS.md); [`catalog.json`](
 ## Changelog
 
 - `2026-12-14` — Removed a repository that no longer exists
+- `2026-12-14` — galaxyxr-boundary-radius added
 - `2026-12-12` — Removed two repositories that no longer exist
 - `2026-12-12` — morphe-youtube-xr-patches added
 - `2026-11-21` — GXR Tools catalog refresh and a source-only AZJ2 SystemUI port
 - `2026-11-15` — Owner-reported AZF3 coverage for the 32 untargeted module records
-- `2026-11-15` — booinspace AZJ2 modules refreshed to the 2026.11.15 release
 
 Full history: [`CHANGELOG.md`](CHANGELOG.md) · [site Changelog tab](https://angeldark92.github.io/GalaxyXR-Forge/#changelog).
 
@@ -212,4 +213,4 @@ Full history: [`CHANGELOG.md`](CHANGELOG.md) · [site Changelog tab](https://ang
 - Rooting and module installation carry risk; read the owning project's docs first.
 - No game files, firmware dumps or proprietary binaries are distributed here.
 
-<div align="center"><sub>Curated 2026-12-14 · 69 repos</sub></div>
+<div align="center"><sub>Curated 2026-12-14 · 70 repos</sub></div>

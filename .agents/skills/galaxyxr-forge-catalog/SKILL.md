@@ -29,7 +29,7 @@ python tools/add-repo.py https://github.com/owner/name --group apps-samples
 # optional: --about "…" --tags a,b --issue 12 --dry-run
 ```
 
-It refuses private, archived, already-listed repos **and repos that already have an open issue or pull request**, reads license/release/topics, writes the entry file with today's `added` date, writes the changelog file, rebuilds every generated file and runs `check-links.py` + `check-repos.py`. It also refuses to run while `catalog.d/`, `changelog.d/` or `catalog.json` has uncommitted edits (`--force` overrides).
+It refuses private, archived, already-listed repos **and repos that already have an open issue or pull request**, reads license/release/topics, writes the entry file with today's `added` date, writes the changelog file, rebuilds every generated file and runs `check-links.py` + `check-repos.py` on the new entry. It also refuses to run while `catalog.d/`, `changelog.d/` or `catalog.json` has uncommitted edits (`--force` overrides).
 
 ### Manual steps
 

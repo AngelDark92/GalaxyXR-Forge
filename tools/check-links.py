@@ -1,13 +1,14 @@
 #!/usr/bin/env python
-"""Check that every catalog.json URL answers.
+"""Check that every catalog URL answers.
 
 Usage:
-    python tools/check-links.py
+    python tools/check-links.py                    # every entry
+    python tools/check-links.py --only owner/name  # repeatable, for one entry
 
 Exit code 0 = all good, 1 = at least one failure.
 """
 
-import json
+import argparse
 import sys
 import urllib.error
 import urllib.request
@@ -32,12 +33,19 @@ def status(url):
         return str(e)
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Check that catalog URLs answer.")
+    parser.add_argument("--only", metavar="OWNER/NAME", action="append",
+                        help="check only this repo (repeatable)")
+    args = parser.parse_args(argv)
+
     cat = build.load_catalog()
     checked = 0
     failed = 0
     for g in cat["groups"]:
         for r in g["repos"]:
+            if args.only and r["repo"] not in args.only:
+                continue
             urls = [r["url"]]
             if r.get("release"):
                 urls.append(r["url"] + "/releases")
@@ -48,6 +56,13 @@ def main():
                 checked += 1
                 if not ok:
                     failed += 1
+
+    for missing in set(args.only or []) - {
+        r["repo"] for g in cat["groups"] for r in g["repos"]
+    }:
+        print(f"MISSING  {missing}  not in the catalog")
+        failed += 1
+
     print(f"\n{checked} URLs checked, {failed} failed")
     return 1 if failed else 0
 

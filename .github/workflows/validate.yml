@@ -1,13 +1,16 @@
 name: validate
 
 # Every pull request must land compliant: the catalog and changelog validate,
-# the generated files match their sources, every URL answers, and no repo has
-# been renamed, transferred or archived.
+# the generated files match their sources, and the entries it adds or changes
+# answer and keep their name. On main (push, dispatch, daily schedule) every
+# entry must answer and none may be renamed, transferred or gone.
 
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -19,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -35,13 +40,47 @@ jobs:
             exit 1
           fi
 
-      - name: Every catalog URL answers
-        run: python tools/check-links.py
+      # A branch is gated on the entries it adds or changes. A repo elsewhere in
+      # the catalog that went dead must not block every unrelated PR: the full
+      # checks below still run and warn here, and they fail on main and on the
+      # daily schedule, where the dead entry gets removed.
+      - name: Catalog entries this branch adds or changes
+        id: changed
+        if: github.ref != 'refs/heads/main'
+        run: |
+          git fetch --no-tags origin main
+          python tools/changed-repos.py origin/main > changed.txt
+          cat changed.txt
+          echo "only=$(sed 's|^|--only |' changed.txt | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
 
-      - name: No renamed, transferred, archived or missing repos
+      - name: Added and changed entries answer and keep their name
+        if: github.ref != 'refs/heads/main' && steps.changed.outputs.only != ''
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python tools/check-repos.py
+          ONLY: ${{ steps.changed.outputs.only }}
+        run: |
+          python tools/check-links.py $ONLY
+          python tools/check-repos.py $ONLY
+
+      - name: Every catalog URL answers
+        continue-on-error: ${{ github.ref != 'refs/heads/main' }}
+        run: |
+          python tools/check-links.py && exit 0
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::warning::An existing catalog entry has a dead link (see this step's log). It does not block this PR; remove or fix it on main."
+          fi
+          exit 1
+
+      - name: No renamed, transferred, archived or missing repos
+        continue-on-error: ${{ github.ref != 'refs/heads/main' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python tools/check-repos.py && exit 0
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::warning::An existing catalog repo is renamed, transferred or gone (see this step's log). It does not block this PR; fix it on main."
+          fi
+          exit 1
 
       # Branch protection requires the "catalog" context on main. A check run from
       # a workflow_dispatch is not attached to the pull request, so publish a commit

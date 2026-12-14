@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-14",
+  "title": "Removed a repository that no longer exists",
+  "items": [
+    "Removed stearnsbq/questlhsync-galaxy-xr (KernelSU modules) and its module record: the repository returns 404 on GitHub. CreoleVR/QuestLHSync stays listed."
+  ]
+}

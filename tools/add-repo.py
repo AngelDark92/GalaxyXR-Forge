@@ -400,7 +400,7 @@ def main(argv=None):
         for tool in ("tools/check-links.py", "tools/check-repos.py"):
             if not (ROOT / tool).exists():
                 continue
-            res = run([tool])
+            res = run([tool, "--only", full])
             tail = (res.stdout or "").strip().splitlines()[-1:] or [""]
             print(f"{tool}: exit {res.returncode} — {tail[0]}")
             if res.returncode != 0:

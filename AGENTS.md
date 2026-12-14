@@ -17,7 +17,7 @@ GalaxyXR-Forge is the community index for **Samsung Galaxy XR** (SM-I610, Androi
 7. Links only: never copy code, binaries or proprietary blobs from catalogued repos into this one.
 8. Keep every tool in `tools/` dependency-free (Python 3.10+, stdlib only) so any host can run them.
 9. Add repos with `python tools/add-repo.py <url> --group <id>` — it validates visibility, writes the entry and changelog, rebuilds every generated file and runs both checks. Do not hand-write entries when the tool can do it.
-10. CI is the gate: `validate.yml` re-runs the build, fails any PR whose generated files differ (stale or hand-edited), and runs the link and repo-state checks. A red PR is not reviewable.
+10. CI is the gate: `validate.yml` re-runs the build, fails any PR whose generated files differ (stale or hand-edited), and runs the link and repo-state checks. On a PR only the entries it adds or changes (`tools/changed-repos.py`) can fail those checks; dead existing entries show as warnings there and fail `validate` on main and its daily schedule — remove or fix them on main. A red PR is not reviewable.
 11. Entries are one file each, so two pending adds never touch the same file; only generated files can conflict. Never hand-resolve those: run `python tools/repair-add-pr.py --main origin/main` on the branch. It resets onto main, rewrites this branch's entry file with its **original** `added` date (or the news post with its original `date`), rebuilds and commits. `added` is a fact — a rebase must never re-date an entry.
 12. `catalog.json` has no `updated` field: `build.py` derives it from entry and changelog dates, so one PR cannot overwrite another's stamp.
 13. Open in-repo PRs are rebased automatically when `main` moves (`rebase-open-prs.yml`): clean rebase pushed as-is, conflict rebuilt by `repair-add-pr.py`, then `validate.yml` is dispatched on the branch. Fork PRs are skipped — this workflow cannot push to them.
@@ -36,6 +36,7 @@ GalaxyXR-Forge is the community index for **Samsung Galaxy XR** (SM-I610, Androi
 | `CHANGELOG.md` | Generated changelog (the GitHub view of `changelog.d/`) |
 | `tools/check-links.py` | Checks that every catalog URL answers |
 | `tools/check-repos.py` | Reads each repo back: renamed, transferred, archived or gone |
+| `tools/changed-repos.py` | Lists entries a branch adds or changes; scopes the PR link and repo checks |
 | `tools/add-repo.py` | One-command contributor tool: validate, entry + changelog, rebuild, checks |
 | `tools/add-news.py` | One-command news post: validate against the catalog, write `news.d/`, rebuild |
 | `tools/repair-add-pr.py` | Rebuilds a conflicted add-PR or news PR on main; keeps the entry's original `added` / `date` |

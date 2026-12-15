@@ -38,6 +38,10 @@ Catalog changes, newest first. Generated from [`changelog.d/`](changelog.d/) by 
 - Added android-xr/android-xr-interaction-framework-unity-package to Official Android XR SDK & samples.
 - Added google-ar/jetpack-xr-natives to Official Android XR SDK & samples.
 
+## 2026-12-15 — gxr-root-modules records added
+
+- Added KernelSU module records for aali195/gxr-root-modules.
+
 ## 2026-12-14 — Removed a repository that no longer exists
 
 - Removed stearnsbq/questlhsync-galaxy-xr (KernelSU modules) and its module record: the repository returns 404 on GitHub. CreoleVR/QuestLHSync stays listed.

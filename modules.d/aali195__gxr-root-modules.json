@@ -1,0 +1,19 @@
+{
+  "repo": "aali195/gxr-root-modules",
+  "checked": "2026-12-15",
+  "note": "Auto Headtracking Mode is published in modules.json; QuestLHSync is published in modules-experimental.json.",
+  "modules": [
+    {
+      "id": "gxr_headtracking_auto",
+      "name": "Auto Headtracking Mode",
+      "about": "Switches selected apps to HMD fallback head tracking and restores the previous input pointer on close; for lighthouse PCVR.",
+      "status": "stable"
+    },
+    {
+      "id": "gxr_questlhsync",
+      "name": "QuestLHSync for Galaxy XR",
+      "about": "Serves Galaxy XR camera bright-spot positions to the QuestLHSync SteamVR driver over TCP 47280 and discovery UDP 47281.",
+      "status": "experimental"
+    }
+  ]
+}

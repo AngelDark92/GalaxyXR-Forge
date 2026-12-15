@@ -238,10 +238,10 @@ This repo is agent-ready. Start with [`AGENTS.md`](AGENTS.md); [`catalog.json`](
 
 - `2026-12-15` — Added 20 Galaxy XR repositories
 - `2026-12-15` — Added Official Android XR SDK & samples group and 9 repositories
+- `2026-12-15` — gxr-root-modules records added
 - `2026-12-14` — Removed a repository that no longer exists
 - `2026-12-14` — galaxyxr-boundary-radius added
 - `2026-12-12` — Removed two repositories that no longer exist
-- `2026-12-12` — morphe-youtube-xr-patches added
 
 Full history: [`CHANGELOG.md`](CHANGELOG.md) · [site Changelog tab](https://angeldark92.github.io/GalaxyXR-Forge/#changelog).
 

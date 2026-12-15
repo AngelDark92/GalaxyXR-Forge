@@ -4,12 +4,12 @@
 
 **Every community repo for the Samsung Galaxy XR (SM-I610) in one place: root tools, KernelSU modules, streaming drivers, app patches, ports and diagnostics.**
 
-[![community repos](https://img.shields.io/badge/community_repos-90-orange?style=flat-square)](#catalog)
+[![community repos](https://img.shields.io/badge/community_repos-99-orange?style=flat-square)](#catalog)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2ea44f?style=flat-square)](#suggest-a-repo)
 [![GitHub stars](https://img.shields.io/github/stars/AngelDark92/GalaxyXR-Forge?style=flat-square&label=star)](https://github.com/AngelDark92/GalaxyXR-Forge)
 [![last commit](https://img.shields.io/github/last-commit/AngelDark92/GalaxyXR-Forge?style=flat-square)](https://github.com/AngelDark92/GalaxyXR-Forge/commits/main)
 
-<sub>[🛡️ Root & Kernel](#root-kernel) · [🧩 KernelSU Modules](#kernelsu-modules) · [👁️ Face & Eye Tracking](#face-eye) · [🖥️ PC VR & Streaming](#pcvr-drivers) · [📱 App Patches & Ports](#app-patches) · [🎮 Games & Emulation](#games) · [🔧 Tools & Diagnostics](#tools) · [🧪 Apps & Samples](#apps-samples) · [🏗️ Foundations & Upstreams](#foundations)</sub>
+<sub>[🛡️ Root & Kernel](#root-kernel) · [🧩 KernelSU Modules](#kernelsu-modules) · [👁️ Face & Eye Tracking](#face-eye) · [🖥️ PC VR & Streaming](#pcvr-drivers) · [📱 App Patches & Ports](#app-patches) · [🎮 Games & Emulation](#games) · [🔧 Tools & Diagnostics](#tools) · [🧪 Apps & Samples](#apps-samples) · [🏗️ Foundations & Upstreams](#foundations) · [🤖 Official Android XR SDK & samples](#official-android-xr)</sub>
 
 ⭐ **[Star this repo](https://github.com/AngelDark92/GalaxyXR-Forge)** — it helps other Galaxy XR owners find the index.
 
@@ -19,7 +19,7 @@
 
 ---
 
-Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-I610`, Android XR): root and kernel tooling, KernelSU modules, PC VR streaming drivers, patched and ported apps, emulation, and diagnostics. Curated `2026-12-15` — 90 repos in 9 groups.
+Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-I610`, Android XR): root and kernel tooling, KernelSU modules, PC VR streaming drivers, patched and ported apps, emulation, and diagnostics. Curated `2026-12-15` — 99 repos in 10 groups.
 
 <a id="catalog"></a>
 
@@ -194,6 +194,24 @@ Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-
 | **[Vauzi-17/mesa-tu8](https://github.com/Vauzi-17/mesa-tu8)**<br>![stars](https://img.shields.io/github/stars/Vauzi-17/mesa-tu8?style=flat-square) | Turnip (Mesa) Vulkan driver build used by the headset emulation stack. |
 | **[zenithblue-oss/shadps4-arm64](https://github.com/zenithblue-oss/shadps4-arm64)**<br>![stars](https://img.shields.io/github/stars/zenithblue-oss/shadps4-arm64?style=flat-square) | ARM64 shadPS4 build with FEX integration that runs on the headset itself. |
 
+<a id="official-android-xr"></a>
+
+## 🤖 Official Android XR SDK & samples
+
+> Google's own Android XR SDKs, engine plugins and sample apps. Not Galaxy XR-specific, but they run on it.
+
+| Repository | What it does |
+| --- | --- |
+| **[android-xr/android-xr-interaction-framework-core](https://github.com/android-xr/android-xr-interaction-framework-core)**<br>![stars](https://img.shields.io/github/stars/android-xr/android-xr-interaction-framework-core?style=flat-square) ![release](https://img.shields.io/github/v/release/android-xr/android-xr-interaction-framework-core?include_prereleases&style=flat-square&label=release) | Android XR Interaction Framework core library for OpenXR apps. |
+| **[android-xr/android-xr-interaction-framework-unity-package](https://github.com/android-xr/android-xr-interaction-framework-unity-package)**<br>![stars](https://img.shields.io/github/stars/android-xr/android-xr-interaction-framework-unity-package?style=flat-square) ![release](https://img.shields.io/github/v/release/android-xr/android-xr-interaction-framework-unity-package?include_prereleases&style=flat-square&label=release) | Unity package for the Android XR Interaction Framework. |
+| **[android-xr/android-xr-unreal-vendor-plugin](https://github.com/android-xr/android-xr-unreal-vendor-plugin)**<br>![stars](https://img.shields.io/github/stars/android-xr/android-xr-unreal-vendor-plugin?style=flat-square) ![release](https://img.shields.io/github/v/release/android-xr/android-xr-unreal-vendor-plugin?include_prereleases&style=flat-square&label=release) | Android XR plugins for Unreal Engine 5.6 and 5.8. |
+| **[android-xr/experiments](https://github.com/android-xr/experiments)**<br>![stars](https://img.shields.io/github/stars/android-xr/experiments?style=flat-square) | Android XR SDK demos built with Compose for XR, ARCore and spatial audio. |
+| **[android/android-xr-unity-package](https://github.com/android/android-xr-unity-package)**<br>![stars](https://img.shields.io/github/stars/android/android-xr-unity-package?style=flat-square) ![release](https://img.shields.io/github/v/release/android/android-xr-unity-package?include_prereleases&style=flat-square&label=release) | Android XR Extensions for Unity: object, marker and QR tracking, scene meshing, anchors. |
+| **[android/xr-codelabs](https://github.com/android/xr-codelabs)**<br>![stars](https://img.shields.io/github/stars/android/xr-codelabs?style=flat-square) | Projects for the Android XR codelabs: spatial panels, orbiters, environments. |
+| **[android/xr-samples](https://github.com/android/xr-samples)**<br>![stars](https://img.shields.io/github/stars/android/xr-samples?style=flat-square) | Jetpack XR SDK sample apps for Android XR headsets and glasses. |
+| **[android/xr-unity-samples](https://github.com/android/xr-unity-samples)**<br>![stars](https://img.shields.io/github/stars/android/xr-unity-samples?style=flat-square) ![release](https://img.shields.io/github/v/release/android/xr-unity-samples?include_prereleases&style=flat-square&label=release) | Unity sample scenes for Android XR: passthrough, hand, eye and face tracking. |
+| **[google-ar/jetpack-xr-natives](https://github.com/google-ar/jetpack-xr-natives)**<br>![stars](https://img.shields.io/github/stars/google-ar/jetpack-xr-natives?style=flat-square) ![release](https://img.shields.io/github/v/release/google-ar/jetpack-xr-natives?include_prereleases&style=flat-square&label=release) | Native libraries behind the Jetpack XR SDK, including its OpenXR runtime. |
+
 ---
 
 ## Suggest a repo
@@ -219,11 +237,11 @@ This repo is agent-ready. Start with [`AGENTS.md`](AGENTS.md); [`catalog.json`](
 ## Changelog
 
 - `2026-12-15` — Added 20 Galaxy XR repositories
+- `2026-12-15` — Added Official Android XR SDK & samples group and 9 repositories
 - `2026-12-14` — Removed a repository that no longer exists
 - `2026-12-14` — galaxyxr-boundary-radius added
 - `2026-12-12` — Removed two repositories that no longer exist
 - `2026-12-12` — morphe-youtube-xr-patches added
-- `2026-11-21` — GXR Tools catalog refresh and a source-only AZJ2 SystemUI port
 
 Full history: [`CHANGELOG.md`](CHANGELOG.md) · [site Changelog tab](https://angeldark92.github.io/GalaxyXR-Forge/#changelog).
 
@@ -233,4 +251,4 @@ Full history: [`CHANGELOG.md`](CHANGELOG.md) · [site Changelog tab](https://ang
 - Rooting and module installation carry risk; read the owning project's docs first.
 - No game files, firmware dumps or proprietary binaries are distributed here.
 
-<div align="center"><sub>Curated 2026-12-15 · 90 repos</sub></div>
+<div align="center"><sub>Curated 2026-12-15 · 99 repos</sub></div>

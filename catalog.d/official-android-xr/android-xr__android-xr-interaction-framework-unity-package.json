@@ -1,0 +1,9 @@
+{
+  "repo": "android-xr/android-xr-interaction-framework-unity-package",
+  "url": "https://github.com/android-xr/android-xr-interaction-framework-unity-package",
+  "about": "Unity package for the Android XR Interaction Framework.",
+  "license": "Apache-2.0",
+  "release": "0.9.1-pre.1",
+  "added": "2026-12-15",
+  "tags": ["official-android-xr"]
+}

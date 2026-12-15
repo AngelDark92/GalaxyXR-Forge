@@ -1,0 +1,9 @@
+{
+  "repo": "android/xr-unity-samples",
+  "url": "https://github.com/android/xr-unity-samples",
+  "about": "Unity sample scenes for Android XR: passthrough, hand, eye and face tracking.",
+  "license": null,
+  "release": "nightly_20260331",
+  "added": "2026-12-15",
+  "tags": ["sample"]
+}

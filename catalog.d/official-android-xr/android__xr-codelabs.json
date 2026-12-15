@@ -1,0 +1,9 @@
+{
+  "repo": "android/xr-codelabs",
+  "url": "https://github.com/android/xr-codelabs",
+  "about": "Projects for the Android XR codelabs: spatial panels, orbiters, environments.",
+  "license": "Apache-2.0",
+  "release": null,
+  "added": "2026-12-15",
+  "tags": ["android-xr", "codelab"]
+}

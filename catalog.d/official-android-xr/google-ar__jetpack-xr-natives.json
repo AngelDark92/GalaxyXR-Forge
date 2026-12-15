@@ -1,0 +1,9 @@
+{
+  "repo": "google-ar/jetpack-xr-natives",
+  "url": "https://github.com/google-ar/jetpack-xr-natives",
+  "about": "Native libraries behind the Jetpack XR SDK, including its OpenXR runtime.",
+  "license": "Apache-2.0",
+  "release": "1.0.0-rc01",
+  "added": "2026-12-15",
+  "tags": ["official-android-xr"]
+}

@@ -64,6 +64,13 @@
       "icon": "🏗️",
       "hue": "#94a3b8",
       "blurb": "The base projects everything above builds on."
+    },
+    {
+      "id": "official-android-xr",
+      "title": "Official Android XR SDK & samples",
+      "icon": "🤖",
+      "hue": "#818cf8",
+      "blurb": "Google's own Android XR SDKs, engine plugins and sample apps. Not Galaxy XR-specific, but they run on it."
     }
   ]
 }

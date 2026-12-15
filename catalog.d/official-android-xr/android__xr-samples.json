@@ -1,0 +1,9 @@
+{
+  "repo": "android/xr-samples",
+  "url": "https://github.com/android/xr-samples",
+  "about": "Jetpack XR SDK sample apps for Android XR headsets and glasses.",
+  "license": "Apache-2.0",
+  "release": null,
+  "added": "2026-12-15",
+  "tags": ["sample"]
+}

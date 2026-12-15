@@ -1,0 +1,9 @@
+{
+  "repo": "android-xr/experiments",
+  "url": "https://github.com/android-xr/experiments",
+  "about": "Android XR SDK demos built with Compose for XR, ARCore and spatial audio.",
+  "license": "Apache-2.0",
+  "release": null,
+  "added": "2026-12-15",
+  "tags": ["android", "experiments"]
+}

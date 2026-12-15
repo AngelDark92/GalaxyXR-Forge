@@ -25,6 +25,19 @@ Catalog changes, newest first. Generated from [`changelog.d/`](changelog.d/) by 
 - Added MinJunKang/GalaxyXR-360 to Apps & Samples.
 - Added GodotVR/godot_openxr_vendors to Foundations & Upstreams.
 
+## 2026-12-15 — Added Official Android XR SDK & samples group and 9 repositories
+
+- Added Official Android XR SDK & samples group for Google's Android XR SDKs, engine plugins and sample apps. Not Galaxy XR-specific, but they run on it.
+- Added android/xr-samples to Official Android XR SDK & samples.
+- Added android-xr/experiments to Official Android XR SDK & samples.
+- Added android/xr-unity-samples to Official Android XR SDK & samples.
+- Added android/xr-codelabs to Official Android XR SDK & samples.
+- Added android/android-xr-unity-package to Official Android XR SDK & samples.
+- Added android-xr/android-xr-unreal-vendor-plugin to Official Android XR SDK & samples.
+- Added android-xr/android-xr-interaction-framework-core to Official Android XR SDK & samples.
+- Added android-xr/android-xr-interaction-framework-unity-package to Official Android XR SDK & samples.
+- Added google-ar/jetpack-xr-natives to Official Android XR SDK & samples.
+
 ## 2026-12-14 — Removed a repository that no longer exists
 
 - Removed stearnsbq/questlhsync-galaxy-xr (KernelSU modules) and its module record: the repository returns 404 on GitHub. CreoleVR/QuestLHSync stays listed.

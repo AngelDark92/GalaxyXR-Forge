@@ -31,6 +31,30 @@
   }
 })();
 </script>
+<script>
+/* Catalog layout, read after the theme so the theme stays the first storage
+   access. Only 'grid' changes the page; list is the default and has no
+   attribute. This uses data-layout because the tabs already own data-view.
+   Invalid values and storage errors are reported, never rewritten. */
+(function () {
+  var KEY = 'gxrforge.view';
+  var known = { SecurityError: 1, QuotaExceededError: 1, NotSupportedError: 1, InvalidStateError: 1 };
+  var root = document.documentElement;
+  var value;
+  try {
+    value = window.localStorage.getItem(KEY);
+  } catch (err) {
+    if (!err || !known[err.name]) { throw err; }
+    root.setAttribute('data-layout-error', err.name);
+    return;
+  }
+  if (value === 'grid') {
+    root.setAttribute('data-layout', 'grid');
+  } else if (value !== null && value !== 'list') {
+    root.setAttribute('data-layout-invalid', '');
+  }
+})();
+</script>
 <meta property="og:title" content="Galaxy XR Forge">
 <meta property="og:description" content="Community projects for the Samsung Galaxy XR: root and kernel tools, KernelSU modules, PC VR streaming, app ports and diagnostics.">
 <meta property="og:type" content="website">
@@ -322,6 +346,7 @@ main{padding:0 0 6px}
 .pill:hover{border-color:var(--accent);color:var(--accent)}
 .pill .sym{color:var(--fav)}
 .pill .v{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.pill .rd{padding-left:6px;border-left:1px solid var(--line-2);color:var(--muted);font-weight:400}
 .card .about{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0;max-width:82ch;overflow-wrap:anywhere}
 .card-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:11.5px var(--font-mono);color:var(--dim);min-width:0}
 .card-foot .license{min-width:0;overflow-wrap:anywhere}
@@ -334,6 +359,18 @@ main{padding:0 0 6px}
 .card-foot .links{display:flex;gap:10px;flex:none}
 .card-foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);font:500 12px var(--font-mono)}
 .card-foot a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+/* Grid layout (opt-in): the same cards as tiles. It only restyles .card and
+   never sets its display, so the filter's style.display = '' / 'none' keeps
+   working. :where() keeps these rules at base specificity, so the hover,
+   favourite and checked tints above still win. Under 640px the list stays. */
+@media (min-width:640px){
+  :where(html[data-layout="grid"]) .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding-top:12px}
+  :where(html[data-layout="grid"]) .card{min-width:0;margin:0;padding:12px 14px;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+  :where(html[data-layout="grid"]) .card:last-child{border-bottom:1px solid var(--line)}
+  :where(html[data-layout="grid"]) .card:hover{border-color:var(--edge)}
+  :where(html[data-layout="grid"]) .card .badges{margin-left:0;justify-content:flex-start}
+  :where(html[data-layout="grid"]) .card .card-foot{margin-top:auto}
+}
 /* Catalog toolbar */
 .catalog-toolbar{display:flex;align-items:flex-end;gap:12px;margin-bottom:18px;flex-wrap:wrap}
 .search-field{flex:1 1 240px;min-width:200px;max-width:420px}
@@ -353,6 +390,19 @@ main{padding:0 0 6px}
 .filter-badge.has-count{display:inline-flex}
 .toolbar-clear{border:0;background:transparent;color:var(--muted);font:500 13px var(--font-sans);cursor:pointer;padding:0 8px;min-height:44px;border-radius:8px}
 .toolbar-clear:hover{color:var(--accent);background:var(--surface-2)}
+/* List / Grid switch: the theme switch's segmented control. Shown by script
+   once it can act, and hidden under 640px where the grid does not apply. */
+.layout-switch{display:inline-flex;flex:none;margin-left:auto}
+.layout-opt{min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--edge);background:var(--surface);color:var(--muted);font:500 12px var(--font-mono);cursor:pointer}
+.layout-opt:first-child{border-radius:8px 0 0 8px}
+.layout-opt:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
+.layout-opt:hover{color:var(--ink);border-color:var(--ink-2)}
+.layout-opt:active{background:var(--surface-2);color:var(--ink)}
+.layout-opt[aria-pressed="true"]{position:relative;z-index:1;background:var(--accent-tint);border-color:var(--accent);color:var(--accent)}
+.layout-opt:focus-visible{position:relative;z-index:2;outline:2px solid var(--accent);outline-offset:1px}
+.layout-note{margin:0;flex:1 1 100%;font:500 12.5px/1.5 var(--font-mono);color:var(--warn)}
+.layout-note:empty{display:none}
+@media (max-width:639px){.layout-switch{display:none}}
 .empty{margin:0;padding:0 0 30px;color:var(--muted);font-style:italic}
 .empty-state{border:1px solid var(--line);border-radius:10px;padding:24px 20px;text-align:center;color:var(--muted);margin-bottom:24px;background:var(--surface)}
 .empty-state .empty-title{font:600 16px var(--font-disp);color:var(--ink);margin:0 0 6px}
@@ -544,6 +594,11 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> Filters <span class="filter-badge" id="filter-count"></span>
         </button>
         <button type="button" class="toolbar-clear" id="toolbar-clear" hidden>Clear</button>
+        <div class="layout-switch" role="group" aria-label="Catalog layout" data-layout-switch hidden>
+          <button type="button" class="layout-opt" data-layout-set="list" aria-pressed="true">List</button>
+          <button type="button" class="layout-opt" data-layout-set="grid" aria-pressed="false">Grid</button>
+        </div>
+        <p class="layout-note" id="layout-note" role="status"></p>
       </div>
       <section class="group" id="root-kernel" style="--hue:#f59e0b"><div class="group-head"><h2><span class="dot"></span>Root &amp; Kernel</h2><p class="blurb">Root the headset and keep it: managers, loaders and kernel research.</p></div><div class="cards"><article class="card" data-group="root-kernel" data-repo="4uva4ek/KernelSU-GXR" data-text="4uva4ek/kernelsu-gxr kernelsu manager and daemon built for the galaxy xr: module installer and signed self-update. gpl-3.0 root kernelsu manager daemon" data-added="2026-10-13" data-release="1"><div class="card-top"><h3><a href="https://github.com/4uva4ek/KernelSU-GXR" target="_blank" rel="noopener"><span class="owner">4uva4ek/</span>KernelSU-GXR</a><span class="tag-new" hidden>NEW</span></h3><div class="badges"><img data-badge="stars" src="https://img.shields.io/github/stars/4uva4ek/KernelSU-GXR?style=flat-square" alt="GitHub stars" width="54" height="20" loading="lazy"><img data-badge="release" src="https://img.shields.io/github/v/release/4uva4ek/KernelSU-GXR?include_prereleases&style=flat-square&label=release" alt="latest release" width="94" height="20" loading="lazy"></div></div><p class="about">KernelSU manager and daemon built for the Galaxy XR: module installer and signed self-update.</p><div class="card-foot"><span class="license">GPL-3.0</span><span class="flags"><button type="button" class="flag fav" data-flag="fav" aria-pressed="false" aria-label="Favourite 4uva4ek/KernelSU-GXR" title="Favourite (saved in this browser)"><span aria-hidden="true">★</span></button><button type="button" class="flag done" data-flag="done" aria-pressed="false" aria-label="Mark 4uva4ek/KernelSU-GXR as checked" title="Mark as checked or installed (saved in this browser)"><span aria-hidden="true">✓</span></button></span><span class="links"><a href="https://github.com/4uva4ek/KernelSU-GXR" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/4uva4ek/KernelSU-GXR/releases" target="_blank" rel="noopener">Releases</a></span></div></article><article class="card" data-group="root-kernel" data-repo="AngelDark92/GXR-Distortion-Profile" data-text="angeldark92/gxr-distortion-profile distortion profile pulled from the gxr with tool to visualize points and lattice against a quad. gpl-3.0 distortion profile pulled tool" data-added="2026-11-12"><div class="card-top"><h3><a href="https://github.com/AngelDark92/GXR-Distortion-Profile" target="_blank" rel="noopener"><span class="owner">AngelDark92/</span>GXR-Distortion-Profile</a><span class="tag-new" hidden>NEW</span></h3><div class="badges"><img data-badge="stars" src="https://img.shields.io/github/stars/AngelDark92/GXR-Distortion-Profile?style=flat-square" alt="GitHub stars" width="54" height="20" loading="lazy"></div></div><p class="about">Distortion profile pulled from the GXR with tool to visualize points and lattice against a quad.</p><div class="card-foot"><span class="license">GPL-3.0</span><span class="flags"><button type="button" class="flag fav" data-flag="fav" aria-pressed="false" aria-label="Favourite AngelDark92/GXR-Distortion-Profile" title="Favourite (saved in this browser)"><span aria-hidden="true">★</span></button><button type="button" class="flag done" data-flag="done" aria-pressed="false" aria-label="Mark AngelDark92/GXR-Distortion-Profile as checked" title="Mark as checked or installed (saved in this browser)"><span aria-hidden="true">✓</span></button></span><span class="links"><a href="https://github.com/AngelDark92/GXR-Distortion-Profile" target="_blank" rel="noopener">GitHub</a></span></div></article><article class="card" data-group="root-kernel" data-repo="booinspace/galaxyxr-root" data-text="booinspace/galaxyxr-root root exploit for azj2 firmware using dirtyfrag cve-2026-43284 mit root-kernel" data-added="2026-11-12"><div class="card-top"><h3><a href="https://github.com/booinspace/galaxyxr-root" target="_blank" rel="noopener"><span class="owner">booinspace/</span>galaxyxr-root</a><span class="tag-new" hidden>NEW</span></h3><div class="badges"><img data-badge="stars" src="https://img.shields.io/github/stars/booinspace/galaxyxr-root?style=flat-square" alt="GitHub stars" width="54" height="20" loading="lazy"></div></div><p class="about">Root exploit for AZJ2 firmware using DirtyFrag CVE-2026-43284</p><div class="card-foot"><span class="license">MIT</span><span class="flags"><button type="button" class="flag fav" data-flag="fav" aria-pressed="false" aria-label="Favourite booinspace/galaxyxr-root" title="Favourite (saved in this browser)"><span aria-hidden="true">★</span></button><button type="button" class="flag done" data-flag="done" aria-pressed="false" aria-label="Mark booinspace/galaxyxr-root as checked" title="Mark as checked or installed (saved in this browser)"><span aria-hidden="true">✓</span></button></span><span class="links"><a href="https://github.com/booinspace/galaxyxr-root" target="_blank" rel="noopener">GitHub</a></span></div></article><article class="card" data-group="root-kernel" data-repo="compdoge/gxr-ghostlock" data-text="compdoge/gxr-ghostlock ghostlock (cve-2026-43499) root port for firmware azf3: source, runbook and prebuilt binaries. apache-2.0 root exploit ghostlock azf3" data-added="2026-10-22"><div class="card-top"><h3><a href="https://github.com/compdoge/gxr-ghostlock" target="_blank" rel="noopener"><span class="owner">compdoge/</span>gxr-ghostlock</a><span class="tag-new" hidden>NEW</span></h3><div class="badges"><img data-badge="stars" src="https://img.shields.io/github/stars/compdoge/gxr-ghostlock?style=flat-square" alt="GitHub stars" width="54" height="20" loading="lazy"></div></div><p class="about">GhostLock (CVE-2026-43499) root port for firmware AZF3: source, runbook and prebuilt binaries.</p><div class="card-foot"><span class="license">Apache-2.0</span><span class="flags"><button type="button" class="flag fav" data-flag="fav" aria-pressed="false" aria-label="Favourite compdoge/gxr-ghostlock" title="Favourite (saved in this browser)"><span aria-hidden="true">★</span></button><button type="button" class="flag done" data-flag="done" aria-pressed="false" aria-label="Mark compdoge/gxr-ghostlock as checked" title="Mark as checked or installed (saved in this browser)"><span aria-hidden="true">✓</span></button></span><span class="links"><a href="https://github.com/compdoge/gxr-ghostlock" target="_blank" rel="noopener">GitHub</a></span></div></article><article class="card" data-group="root-kernel" data-repo="diabl0w/DFRoot" data-text="diabl0w/dfroot kernel-module loader that loads kernelsu-gxr without flashing a boot image.  root loader module" data-added="2026-10-13" data-release="1"><div class="card-top"><h3><a href="https://github.com/diabl0w/DFRoot" target="_blank" rel="noopener"><span class="owner">diabl0w/</span>DFRoot</a><span class="tag-new" hidden>NEW</span></h3><div class="badges"><img data-badge="stars" src="https://img.shields.io/github/stars/diabl0w/DFRoot?style=flat-square" alt="GitHub stars" width="54" height="20" loading="lazy"><img data-badge="release" src="https://img.shields.io/github/v/release/diabl0w/DFRoot?include_prereleases&style=flat-square&label=release" alt="latest release" width="94" height="20" loading="lazy"></div></div><p class="about">Kernel-module loader that loads KernelSU-GXR without flashing a boot image.</p><div class="card-foot"><span class="license"></span><span class="flags"><button type="button" class="flag fav" data-flag="fav" aria-pressed="false" aria-label="Favourite diabl0w/DFRoot" title="Favourite (saved in this browser)"><span aria-hidden="true">★</span></button><button type="button" class="flag done" data-flag="done" aria-pressed="false" aria-label="Mark diabl0w/DFRoot as checked" title="Mark as checked or installed (saved in this browser)"><span aria-hidden="true">✓</span></button></span><span class="links"><a href="https://github.com/diabl0w/DFRoot" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/diabl0w/DFRoot/releases" target="_blank" rel="noopener">Releases</a></span></div></article><article class="card" data-group="root-kernel" data-repo="lightofmysoul/galaxyxr-audio" data-text="lightofmysoul/galaxyxr-audio mainline linux sound card setup for galaxy xr: audioreach topology, alsa ucm and cs35l45 calibration. mit samsung galaxy sound card" data-added="2026-12-15"><div class="card-top"><h3><a href="https://github.com/lightofmysoul/galaxyxr-audio" target="_blank" rel="noopener"><span class="owner">lightofmysoul/</span>galaxyxr-audio</a><span class="tag-new" hidden>NEW</span></h3><div class="badges"><img data-badge="stars" src="https://img.shields.io/github/stars/lightofmysoul/galaxyxr-audio?style=flat-square" alt="GitHub stars" width="54" height="20" loading="lazy"></div></div><p class="about">Mainline Linux sound card setup for Galaxy XR: AudioReach topology, ALSA UCM and CS35L45 calibration.</p><div class="card-foot"><span class="license">MIT</span><span class="flags"><button type="button" class="flag fav" data-flag="fav" aria-pressed="false" aria-label="Favourite lightofmysoul/galaxyxr-audio" title="Favourite (saved in this browser)"><span aria-hidden="true">★</span></button><button type="button" class="flag done" data-flag="done" aria-pressed="false" aria-label="Mark lightofmysoul/galaxyxr-audio as checked" title="Mark as checked or installed (saved in this browser)"><span aria-hidden="true">✓</span></button></span><span class="links"><a href="https://github.com/lightofmysoul/galaxyxr-audio" target="_blank" rel="noopener">GitHub</a></span></div></article><article class="card" data-group="root-kernel" data-repo="lightofmysoul/galaxyxr-ubuntu-builder" data-text="lightofmysoul/galaxyxr-ubuntu-builder builds ubuntu images that boot on galaxy xr through xrboot. mit ubuntu image builder images" data-added="2026-12-15" data-release="1"><div class="card-top"><h3><a href="https://github.com/lightofmysoul/galaxyxr-ubuntu-builder" target="_blank" rel="noopener"><span class="owner">lightofmysoul/</span>galaxyxr-ubuntu-builder</a><span class="tag-new" hidden>NEW</span></h3><div class="badges"><img data-badge="stars" src="https://img.shields.io/github/stars/lightofmysoul/galaxyxr-ubuntu-builder?style=flat-square" alt="GitHub stars" width="54" height="20" loading="lazy"><img data-badge="release" src="https://img.shields.io/github/v/release/lightofmysoul/galaxyxr-ubuntu-builder?include_prereleases&style=flat-square&label=release" alt="latest release" width="94" height="20" loading="lazy"></div></div><p class="about">Builds Ubuntu images that boot on Galaxy XR through XrBoot.</p><div class="card-foot"><span class="license">MIT</span><span class="flags"><button type="button" class="flag fav" data-flag="fav" aria-pressed="false" aria-label="Favourite lightofmysoul/galaxyxr-ubuntu-builder" title="Favourite (saved in this browser)"><span aria-hidden="true">★</span></button><button type="button" class="flag done" data-flag="done" aria-pressed="false" aria-label="Mark lightofmysoul/galaxyxr-ubuntu-builder as checked" title="Mark as checked or installed (saved in this browser)"><span aria-hidden="true">✓</span></button></span><span class="links"><a href="https://github.com/lightofmysoul/galaxyxr-ubuntu-builder" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/lightofmysoul/galaxyxr-ubuntu-builder/releases" target="_blank" rel="noopener">Releases</a></span></div></article><article class="card" data-group="root-kernel" data-repo="lightofmysoul/samsung_kernel_galaxy_xr" data-text="lightofmysoul/samsung_kernel_galaxy_xr galaxy xr (sm-i610) kernel source drops, one commit per firmware version.  samsung galaxy sm-i610 kernel" data-added="2026-12-15"><div class="card-top"><h3><a href="https://github.com/lightofmysoul/samsung_kernel_galaxy_xr" target="_blank" rel="noopener"><span class="owner">lightofmysoul/</span>samsung_kernel_galaxy_xr</a><span class="tag-new" hidden>NEW</span></h3><div class="badges"><img data-badge="stars" src="https://img.shields.io/github/stars/lightofmysoul/samsung_kernel_galaxy_xr?style=flat-square" alt="GitHub stars" width="54" height="20" loading="lazy"></div></div><p class="about">Galaxy XR (SM-I610) kernel source drops, one commit per firmware version.</p><div class="card-foot"><span class="license"></span><span class="flags"><button type="button" class="flag fav" data-flag="fav" aria-pressed="false" aria-label="Favourite lightofmysoul/samsung_kernel_galaxy_xr" title="Favourite (saved in this browser)"><span aria-hidden="true">★</span></button><button type="button" class="flag done" data-flag="done" aria-pressed="false" aria-label="Mark lightofmysoul/samsung_kernel_galaxy_xr as checked" title="Mark as checked or installed (saved in this browser)"><span aria-hidden="true">✓</span></button></span><span class="links"><a href="https://github.com/lightofmysoul/samsung_kernel_galaxy_xr" target="_blank" rel="noopener">GitHub</a></span></div></article><article class="card" data-group="root-kernel" data-repo="zeee2/galaxyXR-boundary-radius" data-text="zeee2/galaxyxr-boundary-radius runtime circular boundary radius control for samsung galaxy xr (sm-i610) via kernelsu webui—no metamodule, no system mount (skip_mount), and no…  boundary guardian radius tuner" data-added="2026-12-14" data-release="1"><div class="card-top"><h3><a href="https://github.com/zeee2/galaxyXR-boundary-radius" target="_blank" rel="noopener"><span class="owner">zeee2/</span>galaxyXR-boundary-radius</a><span class="tag-new" hidden>NEW</span></h3><div class="badges"><img data-badge="stars" src="https://img.shields.io/github/stars/zeee2/galaxyXR-boundary-radius?style=flat-square" alt="GitHub stars" width="54" height="20" loading="lazy"><img data-badge="release" src="https://img.shields.io/github/v/release/zeee2/galaxyXR-boundary-radius?include_prereleases&style=flat-square&label=release" alt="latest release" width="94" height="20" loading="lazy"></div></div><p class="about">Runtime circular boundary radius control for Samsung Galaxy XR (SM-I610) via KernelSU WebUI—no metamodule, no system mount (skip_mount), and no…</p><div class="card-foot"><span class="license"></span><span class="flags"><button type="button" class="flag fav" data-flag="fav" aria-pressed="false" aria-label="Favourite zeee2/galaxyXR-boundary-radius" title="Favourite (saved in this browser)"><span aria-hidden="true">★</span></button><button type="button" class="flag done" data-flag="done" aria-pressed="false" aria-label="Mark zeee2/galaxyXR-boundary-radius as checked" title="Mark as checked or installed (saved in this browser)"><span aria-hidden="true">✓</span></button></span><span class="links"><a href="https://github.com/zeee2/galaxyXR-boundary-radius" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/zeee2/galaxyXR-boundary-radius/releases" target="_blank" rel="noopener">Releases</a></span></div></article></div></section>
   <section class="group" id="kernelsu-modules" style="--hue:#34d399"><div class="group-head"><h2><span class="dot"></span>KernelSU Modules</h2><p class="blurb">Runtime device patches for tracking, haptics and thermals; every package installs disabled.</p></div><div class="cards"><article class="card" data-group="kernelsu-modules" data-repo="4uva4ek/galaxyxr-modules" data-text="4uva4ek/galaxyxr-modules controller suite whitening and timestamp fixes, haptics, openxr quality, ota control and systemui optimization modules.  modules tracking haptics ota" data-added="2026-10-13"><div class="card-top"><h3><a href="https://github.com/4uva4ek/galaxyxr-modules" target="_blank" rel="noopener"><span class="owner">4uva4ek/</span>galaxyxr-modules</a><span class="tag-new" hidden>NEW</span></h3><div class="badges"><img data-badge="stars" src="https://img.shields.io/github/stars/4uva4ek/galaxyxr-modules?style=flat-square" alt="GitHub stars" width="54" height="20" loading="lazy"></div></div><p class="about">Controller Suite whitening and timestamp fixes, haptics, OpenXR QUALITY, OTA control and SystemUI optimization modules.</p><div class="card-foot"><span class="license"></span><span class="flags"><button type="button" class="flag fav" data-flag="fav" aria-pressed="false" aria-label="Favourite 4uva4ek/galaxyxr-modules" title="Favourite (saved in this browser)"><span aria-hidden="true">★</span></button><button type="button" class="flag done" data-flag="done" aria-pressed="false" aria-label="Mark 4uva4ek/galaxyxr-modules as checked" title="Mark as checked or installed (saved in this browser)"><span aria-hidden="true">✓</span></button></span><span class="links"><a href="https://github.com/4uva4ek/galaxyxr-modules" target="_blank" rel="noopener">GitHub</a></span></div></article><article class="card" data-group="kernelsu-modules" data-repo="aali195/gxr-root-modules" data-text="aali195/gxr-root-modules kernelsu modules for galaxy xr, including a head-tracking fallback and a questlhsync camera relay. mit personal samsung galaxy kernelsu" data-added="2026-12-15" data-release="1"><div class="card-top"><h3><a href="https://github.com/aali195/gxr-root-modules" target="_blank" rel="noopener"><span class="owner">aali195/</span>gxr-root-modules</a><span class="tag-new" hidden>NEW</span></h3><div class="badges"><img data-badge="stars" src="https://img.shields.io/github/stars/aali195/gxr-root-modules?style=flat-square" alt="GitHub stars" width="54" height="20" loading="lazy"><img data-badge="release" src="https://img.shields.io/github/v/release/aali195/gxr-root-modules?include_prereleases&style=flat-square&label=release" alt="latest release" width="94" height="20" loading="lazy"></div></div><p class="about">KernelSU modules for Galaxy XR, including a head-tracking fallback and a QuestLHSync camera relay.</p><div class="card-foot"><span class="license">MIT</span><span class="flags"><button type="button" class="flag fav" data-flag="fav" aria-pressed="false" aria-label="Favourite aali195/gxr-root-modules" title="Favourite (saved in this browser)"><span aria-hidden="true">★</span></button><button type="button" class="flag done" data-flag="done" aria-pressed="false" aria-label="Mark aali195/gxr-root-modules as checked" title="Mark as checked or installed (saved in this browser)"><span aria-hidden="true">✓</span></button></span><span class="links"><a href="https://github.com/aali195/gxr-root-modules" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/aali195/gxr-root-modules/releases" target="_blank" rel="noopener">Releases</a></span></div></article><article class="card" data-group="kernelsu-modules" data-repo="BlueScorpioVR/galaxyxr-modules" data-text="bluescorpiovr/galaxyxr-modules experimental personal kernelsu modules for the galaxy xr.  modules experimental" data-added="2026-10-13"><div class="card-top"><h3><a href="https://github.com/BlueScorpioVR/galaxyxr-modules" target="_blank" rel="noopener"><span class="owner">BlueScorpioVR/</span>galaxyxr-modules</a><span class="tag-new" hidden>NEW</span></h3><div class="badges"><img data-badge="stars" src="https://img.shields.io/github/stars/BlueScorpioVR/galaxyxr-modules?style=flat-square" alt="GitHub stars" width="54" height="20" loading="lazy"></div></div><p class="about">Experimental personal KernelSU modules for the Galaxy XR.</p><div class="card-foot"><span class="license"></span><span class="flags"><button type="button" class="flag fav" data-flag="fav" aria-pressed="false" aria-label="Favourite BlueScorpioVR/galaxyxr-modules" title="Favourite (saved in this browser)"><span aria-hidden="true">★</span></button><button type="button" class="flag done" data-flag="done" aria-pressed="false" aria-label="Mark BlueScorpioVR/galaxyxr-modules as checked" title="Mark as checked or installed (saved in this browser)"><span aria-hidden="true">✓</span></button></span><span class="links"><a href="https://github.com/BlueScorpioVR/galaxyxr-modules" target="_blank" rel="noopener">GitHub</a></span></div></article><article class="card" data-group="kernelsu-modules" data-repo="booinspace/galaxyxr-modules" data-text="booinspace/galaxyxr-modules modules for azj2 firmware  mirror repository rooted modules" data-added="2026-11-12"><div class="card-top"><h3><a href="https://github.com/booinspace/galaxyxr-modules" target="_blank" rel="noopener"><span class="owner">booinspace/</span>galaxyxr-modules</a><span class="tag-new" hidden>NEW</span></h3><div class="badges"><img data-badge="stars" src="https://img.shields.io/github/stars/booinspace/galaxyxr-modules?style=flat-square" alt="GitHub stars" width="54" height="20" loading="lazy"></div></div><p class="about">Modules for AZJ2 firmware</p><div class="card-foot"><span class="license"></span><span class="flags"><button type="button" class="flag fav" data-flag="fav" aria-pressed="false" aria-label="Favourite booinspace/galaxyxr-modules" title="Favourite (saved in this browser)"><span aria-hidden="true">★</span></button><button type="button" class="flag done" data-flag="done" aria-pressed="false" aria-label="Mark booinspace/galaxyxr-modules as checked" title="Mark as checked or installed (saved in this browser)"><span aria-hidden="true">✓</span></button></span><span class="links"><a href="https://github.com/booinspace/galaxyxr-modules" target="_blank" rel="noopener">GitHub</a></span></div></article><article class="card" data-group="kernelsu-modules" data-repo="BreadDoesStuff/galaxy-xr-modules" data-text="breaddoesstuff/galaxy-xr-modules fan control, passthrough anywhere, camera debug stream and mic gain modules. mit modules fan passthrough camera mic" data-added="2026-10-13"><div class="card-top"><h3><a href="https://github.com/BreadDoesStuff/galaxy-xr-modules" target="_blank" rel="noopener"><span class="owner">BreadDoesStuff/</span>galaxy-xr-modules</a><span class="tag-new" hidden>NEW</span></h3><div class="badges"><img data-badge="stars" src="https://img.shields.io/github/stars/BreadDoesStuff/galaxy-xr-modules?style=flat-square" alt="GitHub stars" width="54" height="20" loading="lazy"></div></div><p class="about">Fan control, passthrough anywhere, camera debug stream and mic gain modules.</p><div class="card-foot"><span class="license">MIT</span><span class="flags"><button type="button" class="flag fav" data-flag="fav" aria-pressed="false" aria-label="Favourite BreadDoesStuff/galaxy-xr-modules" title="Favourite (saved in this browser)"><span aria-hidden="true">★</span></button><button type="button" class="flag done" data-flag="done" aria-pressed="false" aria-label="Mark BreadDoesStuff/galaxy-xr-modules as checked" title="Mark as checked or installed (saved in this browser)"><span aria-hidden="true">✓</span></button></span><span class="links"><a href="https://github.com/BreadDoesStuff/galaxy-xr-modules" target="_blank" rel="noopener">GitHub</a></span></div></article><article class="card" data-group="kernelsu-modules" data-repo="compdoge/gxr-ksu-modules" data-text="compdoge/gxr-ksu-modules kernelsu module source for the galaxy xr: add it in the manager&#x27;s sources screen. mit modules kernelsu source catalogue" data-added="2026-10-14"><div class="card-top"><h3><a href="https://github.com/compdoge/gxr-ksu-modules" target="_blank" rel="noopener"><span class="owner">compdoge/</span>gxr-ksu-modules</a><span class="tag-new" hidden>NEW</span></h3><div class="badges"><img data-badge="stars" src="https://img.shields.io/github/stars/compdoge/gxr-ksu-modules?style=flat-square" alt="GitHub stars" width="54" height="20" loading="lazy"></div></div><p class="about">KernelSU module source for the Galaxy XR: add it in the manager&#x27;s Sources screen.</p><div class="card-foot"><span class="license">MIT</span><span class="flags"><button type="button" class="flag fav" data-flag="fav" aria-pressed="false" aria-label="Favourite compdoge/gxr-ksu-modules" title="Favourite (saved in this browser)"><span aria-hidden="true">★</span></button><button type="button" class="flag done" data-flag="done" aria-pressed="false" aria-label="Mark compdoge/gxr-ksu-modules as checked" title="Mark as checked or installed (saved in this browser)"><span aria-hidden="true">✓</span></button></span><span class="links"><a href="https://github.com/compdoge/gxr-ksu-modules" target="_blank" rel="noopener">GitHub</a></span></div></article></div></section>
@@ -692,6 +747,58 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
     }
     root.removeAttribute('data-theme-invalid');
     root.removeAttribute('data-theme-error');
+    say('');
+  });
+})();
+</script>
+<script>
+/* List / Grid switch. The prepaint script already applied a saved grid; this
+   wires the buttons, shows the switch (it is hidden without JS) and saves the
+   choice. A storage failure is named in the note, never swallowed. */
+(function () {
+  var KEY = 'gxrforge.view';
+  var known = { SecurityError: 1, QuotaExceededError: 1, NotSupportedError: 1, InvalidStateError: 1 };
+  var root = document.documentElement;
+  var sw = document.querySelector('[data-layout-switch]');
+  var note = document.getElementById('layout-note');
+  if (!sw || !note) { return; }
+  var buttons = [].slice.call(sw.querySelectorAll('[data-layout-set]'));
+
+  function say(text) { note.textContent = text; }
+  function current() { return root.getAttribute('data-layout') === 'grid' ? 'grid' : 'list'; }
+  function paint() {
+    var now = current();
+    buttons.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-layout-set') === now ? 'true' : 'false');
+    });
+  }
+
+  var readError = root.getAttribute('data-layout-error');
+  if (readError) {
+    say('Could not read the saved layout (' + readError + '). Pick List or Grid for this visit.');
+  } else if (root.hasAttribute('data-layout-invalid')) {
+    say('The saved layout is not valid. Pick List or Grid.');
+  }
+  paint();
+  sw.hidden = false;
+
+  sw.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('[data-layout-set]') : null;
+    if (!btn) { return; }
+    var name = btn.getAttribute('data-layout-set');
+    if (name !== 'list' && name !== 'grid') { return; }
+    if (name === 'grid') { root.setAttribute('data-layout', 'grid'); }
+    else { root.removeAttribute('data-layout'); }
+    paint();
+    try {
+      window.localStorage.setItem(KEY, name);
+    } catch (err) {
+      if (!err || !known[err.name]) { throw err; }
+      say('Layout changed, but could not be saved (' + err.name + ').');
+      return;
+    }
+    root.removeAttribute('data-layout-invalid');
+    root.removeAttribute('data-layout-error');
     say('');
   });
 })();
@@ -1038,18 +1145,23 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
   fromHash();
 })();
 
-// Live stars and latest release, fetched in the visitor's browser so both stay
-// current with no rebuild: shields.io JSON endpoints (CORS-open, edge-cached),
-// ungh.cc as fallback, results cached in localStorage for 30 minutes and
-// refreshed in the background. The badge images stay until a value arrives, so
-// nothing breaks without JS or when a fetch fails.
+// Live stars, latest release and its date, fetched in the visitor's browser so
+// all three stay current with no rebuild. Stars and the release tag come from
+// shields.io JSON endpoints (CORS-open, edge-cached) with ungh.cc as fallback.
+// The release date only exists on ungh.cc, so it is read there and kept only
+// when ungh reports the same tag shields shows. Results are cached in
+// localStorage for 30 minutes (v2 adds the date) and refreshed in the
+// background. The badge images stay until a value arrives, so nothing breaks
+// without JS or when a fetch fails.
 (function () {
-  var STORE = 'gxrforge.live.v1';
+  var STORE = 'gxrforge.live.v2';
+  var OLD_STORE = 'gxrforge.live.v1';
   var TTL = 30 * 60 * 1000;
   var MAX_PARALLEL = 6;
   var cards = [].slice.call(document.querySelectorAll('.card[data-repo]'));
   if (!cards.length || !window.fetch) return;
   var cache = {};
+  try { window.localStorage.removeItem(OLD_STORE); } catch (e) {}
   try { cache = JSON.parse(window.localStorage.getItem(STORE) || '{}') || {}; } catch (e) { cache = {}; }
   var queue = [];
   var active = 0;
@@ -1097,7 +1209,23 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
           .catch(function () { return { ok: false, bad: false, value: null }; });
       });
   }
-  function fetchRelease(repo) {
+  // ungh.cc's latest release: the tag and its publishedAt. Resolves null, never
+  // rejects: no release, ungh down or an unreadable date all mean "no date".
+  // ungh's "latest" skips prereleases and can lag shields by days, so its tag
+  // is never shown on its own while shields answers; it only supplies the date.
+  var ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:[.]\d+)?Z$/;
+  function fetchUnghLatest(repo) {
+    return getJSON('https://ungh.cc/repos/' + repo + '/releases/latest')
+      .then(function (d) {
+        var r = d && d.release;
+        if (!r || !r.tag) return null;
+        var at = String(r.publishedAt || '');
+        return { tag: String(r.tag), at: ISO_UTC.test(at) ? at : null };
+      })
+      .catch(function () { return null; });
+  }
+  // Rejects when shields cannot be reached.
+  function fetchShieldsRelease(repo) {
     return getJSON('https://img.shields.io/github/v/release/' + repo + '.json?include_prereleases')
       .then(function (d) {
         var v = String(d.value || '').trim();
@@ -1107,16 +1235,28 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
         if (BAD_VALUE.test(v)) return { ok: false, bad: true, value: null };
         if (!v) return { ok: true, bad: false, value: null };
         return { ok: true, bad: false, value: v };
-      })
-      .catch(function () {
-        return getJSON('https://ungh.cc/repos/' + repo + '/releases/latest')
-          .then(function (d) {
-            var tag = d.release && d.release.tag ? String(d.release.tag) : null;
-            if (!tag) return { ok: false, bad: false, value: null };
-            return { ok: true, bad: false, value: tag };
-          })
-          .catch(function () { return { ok: false, bad: false, value: null }; });
       });
+  }
+  // Resolves {ok, bad, value, date}. value is the tag shields shows; date is
+  // ungh's publishedAt for that same tag, else null. Only cards that render a
+  // release pill ask ungh up front; when shields is unreachable ungh supplies
+  // the tag and the date, as it supplied the tag before.
+  function fetchRelease(repo, wantDate) {
+    return Promise.all([
+      fetchShieldsRelease(repo).catch(function () { return null; }),
+      wantDate ? fetchUnghLatest(repo) : Promise.resolve(null)
+    ]).then(function (res) {
+      var sh = res[0], ug = res[1];
+      if (sh) {
+        if (!sh.ok || sh.value === null) return sh;
+        sh.date = ug && ug.at && ug.tag === sh.value ? ug.at : null;
+        return sh;
+      }
+      return (ug ? Promise.resolve(ug) : fetchUnghLatest(repo)).then(function (u) {
+        if (!u) return { ok: false, bad: false, value: null, date: null };
+        return { ok: true, bad: false, value: u.tag, date: u.at };
+      });
+    });
   }
   function dropImg(badges, which) {
     var img = badges.querySelector('img[data-badge="' + which + '"]');
@@ -1142,6 +1282,16 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
     el.appendChild(v);
     return el;
   }
+  // "3 Dec 2026": day, English month, year, read in UTC from the ISO timestamp.
+  // Built by hand, not with toLocaleDateString, so every visitor sees the same
+  // text whatever their locale or time zone. null when there is no valid date.
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function shortDate(iso) {
+    if (!iso || !ISO_UTC.test(iso)) return null;
+    var t = new Date(iso);
+    if (isNaN(t.getTime())) return null;
+    return t.getUTCDate() + ' ' + MONTHS[t.getUTCMonth()] + ' ' + t.getUTCFullYear();
+  }
   function render(card, repo, data) {
     var badges = card.querySelector('.badges');
     if (!badges) return;
@@ -1162,7 +1312,20 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
       if (data.r) {
         var rp = pill(badges, 'rel', 'https://github.com/' + repo + '/releases', null);
         rp.querySelector('.v').textContent = data.r;
-        rp.title = 'Latest release: ' + data.r;
+        var when = shortDate(data.rd);
+        var rt = rp.querySelector('time.rd');
+        if (when) {
+          if (!rt) {
+            rt = document.createElement('time');
+            rt.className = 'rd';
+            rp.appendChild(rt);
+          }
+          rt.dateTime = data.rd;
+          rt.textContent = when;
+        } else if (rt) {
+          rp.removeChild(rt);
+        }
+        rp.title = 'Latest release: ' + data.r + (when ? ', published ' + when : '');
         if (rp.parentNode !== badges) {
           var sp2 = badges.querySelector('a.pill.stars');
           if (sp2 && sp2.parentNode === badges) badges.insertBefore(rp, sp2.nextSibling);
@@ -1185,10 +1348,10 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
     var repo = card.dataset.repo;
     if (!repo || repo.indexOf('/') < 0) return;
     var hit = cache[repo] || null;
-    if (hit) render(card, repo, { s: hit.s, r: hit.r, rn: hit.rn });
+    if (hit) render(card, repo, { s: hit.s, r: hit.r, rd: hit.rd, rn: hit.rn });
     if (hit && Date.now() - (hit.t || 0) < TTL) return;
     schedule(function () {
-      return Promise.all([fetchStars(repo), fetchRelease(repo)]).then(function (res) {
+      return Promise.all([fetchStars(repo), fetchRelease(repo, !!card.dataset.release)]).then(function (res) {
         var stars = res[0], rel = res[1];
         // Hide the badge image when shields answered with a word: the image would
         // render the same error text, so it carries no value worth keeping.
@@ -1199,6 +1362,11 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
         var entry = {
           s: stars.ok ? stars.value : (hit && hit.s) || null,
           r: rel.ok ? rel.value : (hit && hit.r) || null,
+          // A date ungh could not confirm this time stays if it was already
+          // known for the same tag; a new tag never inherits the old date.
+          rd: rel.ok
+            ? (rel.date || (hit && hit.r === rel.value && hit.rd) || null)
+            : (hit && hit.rd) || null,
           rn: rel.ok ? true : !!(hit && hit.rn),
           t: Date.now()
         };

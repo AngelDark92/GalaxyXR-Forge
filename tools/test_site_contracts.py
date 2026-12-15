@@ -22,6 +22,7 @@ import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import unittest
@@ -1283,7 +1284,8 @@ class ThemeContracts(unittest.TestCase):
         body_at = self.page.index("<body")
         key_at = self.page.index("gxrforge.theme")
         self.assertLess(key_at, body_at, "theme is read before <body>")
-        for other in ("gxrforge.marks", "gxrforge.sidebar", "gxrforge.live.v1"):
+        for other in ("gxrforge.marks", "gxrforge.sidebar", "gxrforge.view",
+                      "gxrforge.live.v2"):
             self.assertLess(key_at, self.page.index(other), other)
 
         head_script = self.page[self.page.rindex("<script", 0, key_at):
@@ -1306,7 +1308,8 @@ class ThemeContracts(unittest.TestCase):
         (head_at, head), (handler_at, handler) = blocks
         self.assertLess(head_at, body_at, "the theme is read before <body>")
         self.assertGreater(handler_at, body_at, "the switch is wired after <body>")
-        for later in ("gxrforge.marks", "gxrforge.sidebar", "gxrforge.live.v1"):
+        for later in ("gxrforge.marks", "gxrforge.sidebar", "gxrforge.view",
+                      "gxrforge.live.v2"):
             self.assertLess(head_at, self.page.index(later), f"theme before {later}")
         self.assertIn("'gxrforge.theme'", head)
         self.assertNotRegex(self.page, r"gxrforge\.theme\.[a-z]")
@@ -1515,6 +1518,287 @@ class ThemeContracts(unittest.TestCase):
                         contrast(fg_value, bg_value), 4.5,
                         f"{selector}: {fg.group(1)} on {bg.group(1)}",
                     )
+
+
+EM_DASH = "—"
+
+
+class LayoutContracts(unittest.TestCase):
+    """List / Grid switch: markup, storage order and the filter contract."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.page = rendered_page()
+        cls.doc = Doc()
+        cls.doc.feed(cls.page)
+        cls.css = style_css(cls.page)
+
+    def switch(self):
+        groups = [n for n in walk(self.doc.root) if "data-layout-switch" in n.attrs]
+        self.assertEqual(len(groups), 1, "one layout switch group")
+        return groups[0]
+
+    def test_switch_markup_is_native_labelled_and_hidden_until_js_runs(self):
+        group = self.switch()
+        self.assertEqual(group.attrs.get("role"), "group")
+        self.assertTrue(group.attrs.get("aria-label"), "the group needs a name")
+        self.assertIn("hidden", group.attrs, "no dead control without JS")
+        node = group.parent
+        inside = False
+        while node is not None:
+            if node.has_class("catalog-toolbar"):
+                inside = True
+            node = node.parent
+        self.assertTrue(inside, "the switch sits in the catalog toolbar")
+
+        buttons = [n for n in walk(group) if "data-layout-set" in n.attrs]
+        self.assertEqual(
+            sorted(b.attrs["data-layout-set"] for b in buttons), ["grid", "list"]
+        )
+        for button in buttons:
+            self.assertEqual(button.tag, "button")
+            self.assertEqual(button.attrs.get("type"), "button")
+            self.assertTrue(text_of(button), "each button has a visible label")
+        pressed = [
+            b.attrs["data-layout-set"] for b in buttons
+            if b.attrs.get("aria-pressed") == "true"
+        ]
+        self.assertEqual(pressed, ["list"], "list is the default")
+
+        note = self.doc.by_id.get("layout-note")
+        self.assertIsNotNone(note, "missing #layout-note")
+        self.assertEqual(note.attrs.get("role"), "status")
+
+    def test_switch_buttons_are_44px_and_hidden_where_grid_does_not_apply(self):
+        sized = False
+        for selector, block in css_rules(self.css):
+            if ".layout-opt" not in selector:
+                continue
+            decls = declarations(block)
+            if (decls.get("min-height", "").endswith("px")
+                    and float(decls["min-height"][:-2]) >= 44
+                    and decls.get("min-width", "").endswith("px")
+                    and float(decls["min-width"][:-2]) >= 44):
+                sized = True
+        self.assertTrue(sized, "layout buttons need a 44px touch target")
+        self.assertRegex(
+            self.css, r"@media \(max-width:639px\)\{\.layout-switch\{display:none\}\}",
+            "the switch is hidden where the grid is not applied",
+        )
+        self.assertRegex(
+            self.css, r'@media \(min-width:640px\)\{[^@]*?data-layout="grid"',
+            "grid rules only apply from 640px up",
+        )
+        self.assertRegex(self.css, r"\.layout-opt:focus-visible\{")
+
+    def test_list_is_the_default_and_data_view_stays_with_the_tabs(self):
+        self.assertIn('<html lang="en">', self.page)
+        self.assertNotRegex(self.page, r"<html[^>]*data-layout")
+        views = {
+            n.attrs["data-view"] for n in walk(self.doc.root) if "data-view" in n.attrs
+        }
+        self.assertEqual(views, {"catalog", "modules", "changelog", "news"})
+        self.assertNotIn('data-view="grid"', self.page)
+        self.assertIn('html[data-layout="grid"]', self.css)
+
+    def test_view_preference_is_read_after_theme_and_written_only_on_click(self):
+        body_at = self.page.index("<body")
+        blocks = script_blocks(self.page)
+        first_storage = [b for b in blocks if "localStorage" in b[1]][0]
+        self.assertIn("gxrforge.theme", first_storage[1],
+                      "the theme stays the first storage access")
+
+        view = [b for b in blocks if "gxrforge.view" in b[1]]
+        self.assertEqual(len(view), 2, "one prepaint block and one switch handler")
+        (head_at, head), (handler_at, handler) = view
+        theme_head_at = [b for b in blocks if "gxrforge.theme" in b[1]][0][0]
+        self.assertLess(theme_head_at, head_at, "theme is read before the view")
+        self.assertLess(head_at, body_at, "the view is applied before <body>")
+        self.assertGreater(handler_at, body_at, "the switch is wired after <body>")
+        for block in (head, handler):
+            self.assertNotIn("gxrforge.theme", block)
+        self.assertNotRegex(self.page, r"gxrforge\.view\.[a-z]")
+
+        self.assertIn("getItem(KEY)", head)
+        self.assertNotIn("setItem", head, "prepaint must not write storage")
+        self.assertIsNone(
+            re.search(r"getItem\([^)]*\)\s*(?:\|\||\?\?)", head),
+            "the stored layout is validated, not defaulted with ||",
+        )
+        self.assertRegex(head, r"value\s*===\s*'grid'")
+        self.assertIn("data-layout-invalid", head)
+        self.assertIn("data-layout-error", head)
+
+        self.assertIn("setItem(KEY, name)", handler)
+        self.assertRegex(handler, r"if \(name !== 'list' && name !== 'grid'\)")
+        self.assertRegex(handler, r"try\s*\{[^}]*setItem", "the write is guarded")
+        self.assertGreaterEqual(len(re.findall(r"err\.name", handler)), 1)
+        self.assertRegex(handler, r"textContent\s*=", "the note carries the message")
+        self.assertIn("sw.hidden = false", handler, "the switch appears when JS runs")
+
+    def test_filter_hides_with_empty_or_none_and_grid_never_sets_card_display(self):
+        self.assertIn("c.style.display = show ? '' : 'none';", self.page)
+        for forbidden in ("style.display = 'block'", "style.display = 'flex'",
+                          "style.display = 'grid'"):
+            self.assertNotIn(forbidden, self.page)
+        for selector, block in css_rules(self.css):
+            if "data-layout" not in selector:
+                continue
+            for part in selector.split(","):
+                tail = part.split()[-1]
+                if re.match(r"\.card(?![\w-])", tail):
+                    self.assertNotIn(
+                        "display", declarations(block),
+                        f"{selector}: grid must not set .card display",
+                    )
+
+    def test_no_em_dash_in_the_new_copy(self):
+        group = self.switch()
+        copy = text_of(group.parent) if group.parent is not None else ""
+        self.assertNotIn(EM_DASH, copy)
+        self.assertNotIn(EM_DASH, self.css)
+        for _, block in script_blocks(self.page):
+            if "gxrforge.view" in block or "gxrforge.live.v2" in block:
+                self.assertNotIn(EM_DASH, block)
+
+
+class ReleaseDateContracts(unittest.TestCase):
+    """The live release pill: date source, matching, cache and rendering."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.page = rendered_page()
+        cls.live = [b for _, b in script_blocks(cls.page) if "gxrforge.live.v2" in b][0]
+
+    def test_date_comes_from_ungh_and_is_kept_only_for_the_shown_tag(self):
+        ungh = js_function_body(self.page, "fetchUnghLatest", "releases/latest")
+        self.assertIn("publishedAt", ungh)
+        self.assertIn("ISO_UTC.test(", ungh)
+        self.assertIn(".catch(function () { return null; })", ungh)
+        body = js_function_body(self.page, "fetchRelease", "fetchUnghLatest")
+        self.assertIn("ug.tag === sh.value", body, "date only for the same tag")
+        self.assertIn("fetchShieldsRelease", body)
+        shields = js_function_body(self.page, "fetchShieldsRelease", "img.shields.io")
+        self.assertNotIn("ungh.cc", shields, "shields stays the tag source")
+        self.assertIn("data-release", self.live, "release pills stay opt-in")
+
+    def test_release_time_element_is_rendered_next_to_the_tag(self):
+        render = js_function_body(self.page, "render", "time.rd")
+        self.assertIn("createElement('time')", render)
+        self.assertIn(".dateTime = data.rd", render)
+        self.assertIn("card.dataset.release", render, "only cards built with a release")
+        self.assertIn("'time.rd'", render)
+        short = js_function_body(self.page, "shortDate", "MONTHS")
+        self.assertIn("getUTCDate()", short)
+        self.assertNotIn("toLocale", short, "the date text must not depend on locale")
+        self.assertRegex(self.page, r"\.pill \.rd\{")
+
+    def test_cache_v2_carries_the_date_and_drops_v1(self):
+        self.assertIn("var STORE = 'gxrforge.live.v2'", self.live)
+        self.assertIn("removeItem(OLD_STORE)", self.live)
+        self.assertEqual(self.page.count("gxrforge.live.v1"), 1,
+                         "v1 is only named to be removed")
+        self.assertRegex(self.live, r"rd:\s*hit\.rd", "cached date is rendered")
+        self.assertRegex(self.live, r"\brd:\s*rel\.ok", "the date is cached")
+        self.assertIn("hit.r === rel.value", self.live,
+                      "a new tag never inherits the old date")
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_fetch_release_scenarios_run(self):
+        """fetchRelease against a stubbed fetch: tag from shields, date from ungh."""
+        parts = [
+            re.search(r"var BAD_VALUE = [^\n]+;", self.live).group(0),
+            re.search(r"var NO_RELEASE = [^\n]+;", self.live).group(0),
+            re.search(r"var ISO_UTC = [^\n]+;", self.live).group(0),
+            js_function_body(self.page, "getJSON", "window.fetch"),
+            js_function_body(self.page, "fetchUnghLatest", "releases/latest"),
+            js_function_body(self.page, "fetchShieldsRelease", "img.shields.io"),
+            js_function_body(self.page, "fetchRelease", "fetchUnghLatest"),
+        ]
+        script = (
+            "var window = {};\n" + "\n".join(parts) + r"""
+function answer(body) {
+  return Promise.resolve({ ok: true, json: function () { return Promise.resolve(body); } });
+}
+function stub(shields, ungh) {
+  window.fetch = function (url) {
+    var s = url.indexOf('img.shields.io') > -1;
+    var r = s ? shields : ungh;
+    if (r === 'down') return Promise.reject(new Error('network'));
+    if (r === 404) return Promise.resolve({ ok: false, status: 404 });
+    return answer(r);
+  };
+}
+var AT = '2026-12-03T18:59:43Z';
+var cases = [
+  ['same tag', { value: 'v2.3.2' }, { release: { tag: 'v2.3.2', publishedAt: AT } }, true],
+  ['ungh lags', { value: 'v2.3.3' }, { release: { tag: 'v2.3.2', publishedAt: AT } }, true],
+  ['ungh 404', { value: 'v2.3.2' }, 404, true],
+  ['ungh down', { value: 'v2.3.2' }, 'down', true],
+  ['bad date', { value: 'v2.3.2' }, { release: { tag: 'v2.3.2', publishedAt: 'soon' } }, true],
+  ['no date asked', { value: 'v2.3.2' }, { release: { tag: 'v2.3.2', publishedAt: AT } }, false],
+  ['no releases', { value: 'no releases' }, { release: { tag: 'v1', publishedAt: AT } }, true],
+  ['shields word', { value: 'invalid' }, { release: { tag: 'v1', publishedAt: AT } }, true],
+  ['shields down', 'down', { release: { tag: 'v2.3.2', publishedAt: AT } }, true],
+  ['shields down, no date asked', 'down', { release: { tag: 'v2.3.2', publishedAt: AT } }, false],
+  ['both down', 'down', 'down', true]
+];
+var out = [];
+cases.reduce(function (p, c) {
+  return p.then(function () {
+    stub(c[1], c[2]);
+    return fetchRelease('o/n', c[3]).then(function (r) {
+      out.push([c[0], r.ok, r.bad, r.value, r.date === undefined ? null : r.date]);
+    });
+  });
+}, Promise.resolve()).then(function () { process.stdout.write(JSON.stringify(out)); });
+"""
+        )
+        res = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, timeout=30
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        at = "2026-12-03T18:59:43Z"
+        self.assertEqual(
+            json.loads(res.stdout),
+            [
+                ["same tag", True, False, "v2.3.2", at],
+                ["ungh lags", True, False, "v2.3.3", None],
+                ["ungh 404", True, False, "v2.3.2", None],
+                ["ungh down", True, False, "v2.3.2", None],
+                ["bad date", True, False, "v2.3.2", None],
+                ["no date asked", True, False, "v2.3.2", None],
+                ["no releases", True, True, None, None],
+                ["shields word", False, True, None, None],
+                ["shields down", True, False, "v2.3.2", at],
+                ["shields down, no date asked", True, False, "v2.3.2", at],
+                ["both down", False, False, None, None],
+            ],
+        )
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_short_date_runs(self):
+        iso = re.search(r"var ISO_UTC = [^\n]+;", self.live).group(0)
+        months = re.search(r"var MONTHS = \[[^\]]+\];", self.live).group(0)
+        func = js_function_body(self.page, "shortDate", "MONTHS")
+        script = (
+            f"{iso}\n{months}\n{func}\n"
+            "process.stdout.write(JSON.stringify(["
+            "shortDate('2026-12-03T18:59:43Z'),"
+            "shortDate('2026-01-31T23:59:59Z'),"
+            "shortDate('2026-12-03'),"
+            "shortDate(''),"
+            "shortDate(null),"
+            "shortDate('2026-13-45T00:00:00Z')]));"
+        )
+        res = subprocess.run(
+            ["node", "-e", script], capture_output=True, text=True, timeout=30
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(
+            json.loads(res.stdout),
+            ["3 Dec 2026", "31 Jan 2026", None, None, None, None],
+        )
 
 
 if __name__ == "__main__":

@@ -1020,6 +1020,30 @@ SITE_TEMPLATE = """<!doctype html>
   }
 })();
 </script>
+<script>
+/* Catalog layout, read after the theme so the theme stays the first storage
+   access. Only 'grid' changes the page; list is the default and has no
+   attribute. This uses data-layout because the tabs already own data-view.
+   Invalid values and storage errors are reported, never rewritten. */
+(function () {
+  var KEY = 'gxrforge.view';
+  var known = { SecurityError: 1, QuotaExceededError: 1, NotSupportedError: 1, InvalidStateError: 1 };
+  var root = document.documentElement;
+  var value;
+  try {
+    value = window.localStorage.getItem(KEY);
+  } catch (err) {
+    if (!err || !known[err.name]) { throw err; }
+    root.setAttribute('data-layout-error', err.name);
+    return;
+  }
+  if (value === 'grid') {
+    root.setAttribute('data-layout', 'grid');
+  } else if (value !== null && value !== 'list') {
+    root.setAttribute('data-layout-invalid', '');
+  }
+})();
+</script>
 <meta property="og:title" content="Galaxy XR Forge">
 <meta property="og:description" content="__SITE_TAGLINE__">
 <meta property="og:type" content="website">
@@ -1311,6 +1335,7 @@ main{padding:0 0 6px}
 .pill:hover{border-color:var(--accent);color:var(--accent)}
 .pill .sym{color:var(--fav)}
 .pill .v{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.pill .rd{padding-left:6px;border-left:1px solid var(--line-2);color:var(--muted);font-weight:400}
 .card .about{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0;max-width:82ch;overflow-wrap:anywhere}
 .card-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:11.5px var(--font-mono);color:var(--dim);min-width:0}
 .card-foot .license{min-width:0;overflow-wrap:anywhere}
@@ -1323,6 +1348,18 @@ main{padding:0 0 6px}
 .card-foot .links{display:flex;gap:10px;flex:none}
 .card-foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);font:500 12px var(--font-mono)}
 .card-foot a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+/* Grid layout (opt-in): the same cards as tiles. It only restyles .card and
+   never sets its display, so the filter's style.display = '' / 'none' keeps
+   working. :where() keeps these rules at base specificity, so the hover,
+   favourite and checked tints above still win. Under 640px the list stays. */
+@media (min-width:640px){
+  :where(html[data-layout="grid"]) .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding-top:12px}
+  :where(html[data-layout="grid"]) .card{min-width:0;margin:0;padding:12px 14px;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+  :where(html[data-layout="grid"]) .card:last-child{border-bottom:1px solid var(--line)}
+  :where(html[data-layout="grid"]) .card:hover{border-color:var(--edge)}
+  :where(html[data-layout="grid"]) .card .badges{margin-left:0;justify-content:flex-start}
+  :where(html[data-layout="grid"]) .card .card-foot{margin-top:auto}
+}
 /* Catalog toolbar */
 .catalog-toolbar{display:flex;align-items:flex-end;gap:12px;margin-bottom:18px;flex-wrap:wrap}
 .search-field{flex:1 1 240px;min-width:200px;max-width:420px}
@@ -1342,6 +1379,19 @@ main{padding:0 0 6px}
 .filter-badge.has-count{display:inline-flex}
 .toolbar-clear{border:0;background:transparent;color:var(--muted);font:500 13px var(--font-sans);cursor:pointer;padding:0 8px;min-height:44px;border-radius:8px}
 .toolbar-clear:hover{color:var(--accent);background:var(--surface-2)}
+/* List / Grid switch: the theme switch's segmented control. Shown by script
+   once it can act, and hidden under 640px where the grid does not apply. */
+.layout-switch{display:inline-flex;flex:none;margin-left:auto}
+.layout-opt{min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--edge);background:var(--surface);color:var(--muted);font:500 12px var(--font-mono);cursor:pointer}
+.layout-opt:first-child{border-radius:8px 0 0 8px}
+.layout-opt:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
+.layout-opt:hover{color:var(--ink);border-color:var(--ink-2)}
+.layout-opt:active{background:var(--surface-2);color:var(--ink)}
+.layout-opt[aria-pressed="true"]{position:relative;z-index:1;background:var(--accent-tint);border-color:var(--accent);color:var(--accent)}
+.layout-opt:focus-visible{position:relative;z-index:2;outline:2px solid var(--accent);outline-offset:1px}
+.layout-note{margin:0;flex:1 1 100%;font:500 12.5px/1.5 var(--font-mono);color:var(--warn)}
+.layout-note:empty{display:none}
+@media (max-width:639px){.layout-switch{display:none}}
 .empty{margin:0;padding:0 0 30px;color:var(--muted);font-style:italic}
 .empty-state{border:1px solid var(--line);border-radius:10px;padding:24px 20px;text-align:center;color:var(--muted);margin-bottom:24px;background:var(--surface)}
 .empty-state .empty-title{font:600 16px var(--font-disp);color:var(--ink);margin:0 0 6px}
@@ -1520,6 +1570,11 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> Filters <span class="filter-badge" id="filter-count"></span>
         </button>
         <button type="button" class="toolbar-clear" id="toolbar-clear" hidden>Clear</button>
+        <div class="layout-switch" role="group" aria-label="Catalog layout" data-layout-switch hidden>
+          <button type="button" class="layout-opt" data-layout-set="list" aria-pressed="true">List</button>
+          <button type="button" class="layout-opt" data-layout-set="grid" aria-pressed="false">Grid</button>
+        </div>
+        <p class="layout-note" id="layout-note" role="status"></p>
       </div>
       __SECTIONS__
       <div class="empty-state" id="empty" style="display:none">
@@ -1650,6 +1705,58 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
     }
     root.removeAttribute('data-theme-invalid');
     root.removeAttribute('data-theme-error');
+    say('');
+  });
+})();
+</script>
+<script>
+/* List / Grid switch. The prepaint script already applied a saved grid; this
+   wires the buttons, shows the switch (it is hidden without JS) and saves the
+   choice. A storage failure is named in the note, never swallowed. */
+(function () {
+  var KEY = 'gxrforge.view';
+  var known = { SecurityError: 1, QuotaExceededError: 1, NotSupportedError: 1, InvalidStateError: 1 };
+  var root = document.documentElement;
+  var sw = document.querySelector('[data-layout-switch]');
+  var note = document.getElementById('layout-note');
+  if (!sw || !note) { return; }
+  var buttons = [].slice.call(sw.querySelectorAll('[data-layout-set]'));
+
+  function say(text) { note.textContent = text; }
+  function current() { return root.getAttribute('data-layout') === 'grid' ? 'grid' : 'list'; }
+  function paint() {
+    var now = current();
+    buttons.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-layout-set') === now ? 'true' : 'false');
+    });
+  }
+
+  var readError = root.getAttribute('data-layout-error');
+  if (readError) {
+    say('Could not read the saved layout (' + readError + '). Pick List or Grid for this visit.');
+  } else if (root.hasAttribute('data-layout-invalid')) {
+    say('The saved layout is not valid. Pick List or Grid.');
+  }
+  paint();
+  sw.hidden = false;
+
+  sw.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('[data-layout-set]') : null;
+    if (!btn) { return; }
+    var name = btn.getAttribute('data-layout-set');
+    if (name !== 'list' && name !== 'grid') { return; }
+    if (name === 'grid') { root.setAttribute('data-layout', 'grid'); }
+    else { root.removeAttribute('data-layout'); }
+    paint();
+    try {
+      window.localStorage.setItem(KEY, name);
+    } catch (err) {
+      if (!err || !known[err.name]) { throw err; }
+      say('Layout changed, but could not be saved (' + err.name + ').');
+      return;
+    }
+    root.removeAttribute('data-layout-invalid');
+    root.removeAttribute('data-layout-error');
     say('');
   });
 })();
@@ -1996,18 +2103,23 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
   fromHash();
 })();
 
-// Live stars and latest release, fetched in the visitor's browser so both stay
-// current with no rebuild: shields.io JSON endpoints (CORS-open, edge-cached),
-// ungh.cc as fallback, results cached in localStorage for 30 minutes and
-// refreshed in the background. The badge images stay until a value arrives, so
-// nothing breaks without JS or when a fetch fails.
+// Live stars, latest release and its date, fetched in the visitor's browser so
+// all three stay current with no rebuild. Stars and the release tag come from
+// shields.io JSON endpoints (CORS-open, edge-cached) with ungh.cc as fallback.
+// The release date only exists on ungh.cc, so it is read there and kept only
+// when ungh reports the same tag shields shows. Results are cached in
+// localStorage for 30 minutes (v2 adds the date) and refreshed in the
+// background. The badge images stay until a value arrives, so nothing breaks
+// without JS or when a fetch fails.
 (function () {
-  var STORE = 'gxrforge.live.v1';
+  var STORE = 'gxrforge.live.v2';
+  var OLD_STORE = 'gxrforge.live.v1';
   var TTL = 30 * 60 * 1000;
   var MAX_PARALLEL = 6;
   var cards = [].slice.call(document.querySelectorAll('.card[data-repo]'));
   if (!cards.length || !window.fetch) return;
   var cache = {};
+  try { window.localStorage.removeItem(OLD_STORE); } catch (e) {}
   try { cache = JSON.parse(window.localStorage.getItem(STORE) || '{}') || {}; } catch (e) { cache = {}; }
   var queue = [];
   var active = 0;
@@ -2055,7 +2167,23 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
           .catch(function () { return { ok: false, bad: false, value: null }; });
       });
   }
-  function fetchRelease(repo) {
+  // ungh.cc's latest release: the tag and its publishedAt. Resolves null, never
+  // rejects: no release, ungh down or an unreadable date all mean "no date".
+  // ungh's "latest" skips prereleases and can lag shields by days, so its tag
+  // is never shown on its own while shields answers; it only supplies the date.
+  var ISO_UTC = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:[.]\\d+)?Z$/;
+  function fetchUnghLatest(repo) {
+    return getJSON('https://ungh.cc/repos/' + repo + '/releases/latest')
+      .then(function (d) {
+        var r = d && d.release;
+        if (!r || !r.tag) return null;
+        var at = String(r.publishedAt || '');
+        return { tag: String(r.tag), at: ISO_UTC.test(at) ? at : null };
+      })
+      .catch(function () { return null; });
+  }
+  // Rejects when shields cannot be reached.
+  function fetchShieldsRelease(repo) {
     return getJSON('https://img.shields.io/github/v/release/' + repo + '.json?include_prereleases')
       .then(function (d) {
         var v = String(d.value || '').trim();
@@ -2065,16 +2193,28 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
         if (BAD_VALUE.test(v)) return { ok: false, bad: true, value: null };
         if (!v) return { ok: true, bad: false, value: null };
         return { ok: true, bad: false, value: v };
-      })
-      .catch(function () {
-        return getJSON('https://ungh.cc/repos/' + repo + '/releases/latest')
-          .then(function (d) {
-            var tag = d.release && d.release.tag ? String(d.release.tag) : null;
-            if (!tag) return { ok: false, bad: false, value: null };
-            return { ok: true, bad: false, value: tag };
-          })
-          .catch(function () { return { ok: false, bad: false, value: null }; });
       });
+  }
+  // Resolves {ok, bad, value, date}. value is the tag shields shows; date is
+  // ungh's publishedAt for that same tag, else null. Only cards that render a
+  // release pill ask ungh up front; when shields is unreachable ungh supplies
+  // the tag and the date, as it supplied the tag before.
+  function fetchRelease(repo, wantDate) {
+    return Promise.all([
+      fetchShieldsRelease(repo).catch(function () { return null; }),
+      wantDate ? fetchUnghLatest(repo) : Promise.resolve(null)
+    ]).then(function (res) {
+      var sh = res[0], ug = res[1];
+      if (sh) {
+        if (!sh.ok || sh.value === null) return sh;
+        sh.date = ug && ug.at && ug.tag === sh.value ? ug.at : null;
+        return sh;
+      }
+      return (ug ? Promise.resolve(ug) : fetchUnghLatest(repo)).then(function (u) {
+        if (!u) return { ok: false, bad: false, value: null, date: null };
+        return { ok: true, bad: false, value: u.tag, date: u.at };
+      });
+    });
   }
   function dropImg(badges, which) {
     var img = badges.querySelector('img[data-badge="' + which + '"]');
@@ -2100,6 +2240,16 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
     el.appendChild(v);
     return el;
   }
+  // "3 Dec 2026": day, English month, year, read in UTC from the ISO timestamp.
+  // Built by hand, not with toLocaleDateString, so every visitor sees the same
+  // text whatever their locale or time zone. null when there is no valid date.
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function shortDate(iso) {
+    if (!iso || !ISO_UTC.test(iso)) return null;
+    var t = new Date(iso);
+    if (isNaN(t.getTime())) return null;
+    return t.getUTCDate() + ' ' + MONTHS[t.getUTCMonth()] + ' ' + t.getUTCFullYear();
+  }
   function render(card, repo, data) {
     var badges = card.querySelector('.badges');
     if (!badges) return;
@@ -2120,7 +2270,20 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
       if (data.r) {
         var rp = pill(badges, 'rel', 'https://github.com/' + repo + '/releases', null);
         rp.querySelector('.v').textContent = data.r;
-        rp.title = 'Latest release: ' + data.r;
+        var when = shortDate(data.rd);
+        var rt = rp.querySelector('time.rd');
+        if (when) {
+          if (!rt) {
+            rt = document.createElement('time');
+            rt.className = 'rd';
+            rp.appendChild(rt);
+          }
+          rt.dateTime = data.rd;
+          rt.textContent = when;
+        } else if (rt) {
+          rp.removeChild(rt);
+        }
+        rp.title = 'Latest release: ' + data.r + (when ? ', published ' + when : '');
         if (rp.parentNode !== badges) {
           var sp2 = badges.querySelector('a.pill.stars');
           if (sp2 && sp2.parentNode === badges) badges.insertBefore(rp, sp2.nextSibling);
@@ -2143,10 +2306,10 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
     var repo = card.dataset.repo;
     if (!repo || repo.indexOf('/') < 0) return;
     var hit = cache[repo] || null;
-    if (hit) render(card, repo, { s: hit.s, r: hit.r, rn: hit.rn });
+    if (hit) render(card, repo, { s: hit.s, r: hit.r, rd: hit.rd, rn: hit.rn });
     if (hit && Date.now() - (hit.t || 0) < TTL) return;
     schedule(function () {
-      return Promise.all([fetchStars(repo), fetchRelease(repo)]).then(function (res) {
+      return Promise.all([fetchStars(repo), fetchRelease(repo, !!card.dataset.release)]).then(function (res) {
         var stars = res[0], rel = res[1];
         // Hide the badge image when shields answered with a word: the image would
         // render the same error text, so it carries no value worth keeping.
@@ -2157,6 +2320,11 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
         var entry = {
           s: stars.ok ? stars.value : (hit && hit.s) || null,
           r: rel.ok ? rel.value : (hit && hit.r) || null,
+          // A date ungh could not confirm this time stays if it was already
+          // known for the same tag; a new tag never inherits the old date.
+          rd: rel.ok
+            ? (rel.date || (hit && hit.r === rel.value && hit.rd) || null)
+            : (hit && hit.rd) || null,
           rn: rel.ok ? true : !!(hit && hit.rn),
           t: Date.now()
         };

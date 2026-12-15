@@ -32,6 +32,14 @@ jobs:
       - name: Validate catalog.json and changelog.json
         run: python tools/build.py --check
 
+      # The page's behaviour contracts (theme, layout switch, release dates,
+      # issue forms) and the news tooling. Stdlib only; the one runtime check
+      # uses the node already on the runner and skips without it.
+      - name: Site and news tests
+        run: |
+          python -B tools/test_site_contracts.py
+          python -B tools/test_news.py
+
       - name: Generated files match their sources
         run: |
           python tools/build.py

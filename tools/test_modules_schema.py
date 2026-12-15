@@ -67,7 +67,6 @@ FORMERLY_UNDOCUMENTED = {
     ],
     "compdoge/gxr-ksu-modules": ["gxr-display-off", "gxr-handtracking-toggle"],
     "compdoge/gxr-root-ft": ["gxr-alvr"],
-    "stearnsbq/questlhsync-galaxy-xr": ["questlhsync_gxr"],
 }
 
 # The source is the owner's own firmware-test report, recorded in this repo.
@@ -318,7 +317,7 @@ class TestRenderAgainstCatalog(unittest.TestCase):
         for _, label, count in groups:
             counts[label] = int(count)
         self.assertEqual(counts.get("AZJ2"), 13)
-        self.assertEqual(counts.get("AZF3"), 33)
+        self.assertEqual(counts.get("AZF3"), 34)
         # Every record now carries a target, so no empty "Firmware not documented" group.
         self.assertNotIn("Other", counts)
 
@@ -341,7 +340,7 @@ class TestRenderAgainstCatalog(unittest.TestCase):
             for repo, module_ids in FORMERLY_UNDOCUMENTED.items()
             for module_id in module_ids
         }
-        self.assertEqual(len(expected), 32)
+        self.assertEqual(len(expected), 31)
         self.assertEqual(sorted(expected - set(records)), [])
 
         for key in sorted(expected):

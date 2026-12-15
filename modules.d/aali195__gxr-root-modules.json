@@ -7,13 +7,17 @@
       "id": "gxr_headtracking_auto",
       "name": "Auto Headtracking Mode",
       "about": "Switches selected apps to HMD fallback head tracking and restores the previous input pointer on close; for lighthouse PCVR.",
-      "status": "stable"
+      "status": "stable",
+      "firmware": ["AZF3"],
+      "firmware_source": "https://github.com/aali195/gxr-root-modules/blob/main/modules/headtracking-auto/README.md"
     },
     {
       "id": "gxr_questlhsync",
       "name": "QuestLHSync for Galaxy XR",
       "about": "Serves Galaxy XR camera bright-spot positions to the QuestLHSync SteamVR driver over TCP 47280 and discovery UDP 47281.",
-      "status": "experimental"
+      "status": "experimental",
+      "firmware": ["AZF3"],
+      "firmware_source": "https://github.com/aali195/gxr-root-modules/blob/main/modules/questlhsync/README.md"
     }
   ]
 }

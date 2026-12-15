@@ -40,7 +40,7 @@ Catalog changes, newest first. Generated from [`changelog.d/`](changelog.d/) by 
 
 ## 2026-12-15 — gxr-root-modules records added
 
-- Added KernelSU module records for aali195/gxr-root-modules.
+- Added KernelSU module records for aali195/gxr-root-modules, both tested on firmware AZF3 per their module READMEs.
 
 ## 2026-12-14 — Removed a repository that no longer exists
 

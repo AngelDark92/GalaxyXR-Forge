@@ -1,5 +1,5 @@
 {
   "date": "2026-12-15",
   "title": "gxr-root-modules records added",
-  "items": ["Added KernelSU module records for aali195/gxr-root-modules."]
+  "items": ["Added KernelSU module records for aali195/gxr-root-modules, both tested on firmware AZF3 per their module READMEs."]
 }

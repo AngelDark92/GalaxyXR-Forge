@@ -1,0 +1,9 @@
+{
+  "repo": "MinJunKang/GalaxyXR-360",
+  "url": "https://github.com/MinJunKang/GalaxyXR-360",
+  "about": "Pipeline that generates 360° video and photos, plus the Calm 360 Jetpack XR player for Galaxy XR.",
+  "license": null,
+  "release": null,
+  "added": "2026-12-15",
+  "tags": ["video", "photo", "generation", "pipeline"]
+}

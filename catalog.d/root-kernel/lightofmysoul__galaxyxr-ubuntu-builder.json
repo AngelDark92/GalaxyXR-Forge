@@ -1,0 +1,9 @@
+{
+  "repo": "lightofmysoul/galaxyxr-ubuntu-builder",
+  "url": "https://github.com/lightofmysoul/galaxyxr-ubuntu-builder",
+  "about": "Builds Ubuntu images that boot on Galaxy XR through XrBoot.",
+  "license": "MIT",
+  "release": "26.10-20261212",
+  "added": "2026-12-15",
+  "tags": ["ubuntu", "image", "builder", "images"]
+}

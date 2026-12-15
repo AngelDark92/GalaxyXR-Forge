@@ -1,0 +1,9 @@
+{
+  "repo": "SinonVT/GalaxyXR-VLC",
+  "url": "https://github.com/SinonVT/GalaxyXR-VLC",
+  "about": "VLC for Android build with an on-screen back button for Galaxy XR hand tracking.",
+  "license": null,
+  "release": "build-10",
+  "added": "2026-12-15",
+  "tags": ["android", "xr"]
+}

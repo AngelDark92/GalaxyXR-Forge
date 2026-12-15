@@ -1,0 +1,9 @@
+{
+  "repo": "lightofmysoul/samsung_kernel_galaxy_xr",
+  "url": "https://github.com/lightofmysoul/samsung_kernel_galaxy_xr",
+  "about": "Galaxy XR (SM-I610) kernel source drops, one commit per firmware version.",
+  "license": null,
+  "release": null,
+  "added": "2026-12-15",
+  "tags": ["samsung", "galaxy", "sm-i610", "kernel"]
+}

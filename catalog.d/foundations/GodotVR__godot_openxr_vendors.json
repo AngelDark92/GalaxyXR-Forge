@@ -1,0 +1,9 @@
+{
+  "repo": "GodotVR/godot_openxr_vendors",
+  "url": "https://github.com/GodotVR/godot_openxr_vendors",
+  "about": "Godot 4 OpenXR vendors plugin, including the Android XR extensions used on Galaxy XR.",
+  "license": "MIT",
+  "release": null,
+  "added": "2026-12-15",
+  "tags": ["godot", "xr"]
+}

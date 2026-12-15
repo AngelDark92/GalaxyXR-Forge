@@ -2,6 +2,29 @@
 
 Catalog changes, newest first. Generated from [`changelog.d/`](changelog.d/) by `tools/build.py` — never edit this file by hand.
 
+## 2026-12-15 — Added 20 Galaxy XR repositories
+
+- Added lightofmysoul/samsung_kernel_galaxy_xr to Root & Kernel.
+- Added lightofmysoul/galaxyxr-ubuntu-builder to Root & Kernel.
+- Added lightofmysoul/galaxyxr-audio to Root & Kernel.
+- Added aali195/gxr-root-modules to KernelSU Modules.
+- Added compdoge/VRCFT-GalaxyXR-Root-FT to Face & Eye Tracking.
+- Added 4uva4ek/xr-summary-overlay to PC VR & Streaming.
+- Added 4uva4ek/galaxyxr-steamlink-patches to App Patches & Ports.
+- Added SinonVT/GalaxyXR-VLC to App Patches & Ports.
+- Added Droid-Deck/DroidDeck to Games & Emulation.
+- Added lightofmysoul/galaxyxr-mini-tools to Tools & Diagnostics.
+- Added ryush00/GXRAwake to Tools & Diagnostics.
+- Added anthkeller/GalaxyXR-CameraProbe to Tools & Diagnostics.
+- Added 4uva4ek/apk-uploader to Tools & Diagnostics.
+- Added dongridong/Galaxy_for_teleoperation to Apps & Samples.
+- Added Zinthorr/Zinthorrs-World to Apps & Samples.
+- Added Jax-Danger/Godot-Samsung-XR to Apps & Samples.
+- Added TakahiroMiyaura/AndroidXR-UnityTemplates to Apps & Samples.
+- Added booinspace/galaxyxr-custom-home to Apps & Samples.
+- Added MinJunKang/GalaxyXR-360 to Apps & Samples.
+- Added GodotVR/godot_openxr_vendors to Foundations & Upstreams.
+
 ## 2026-12-14 — Removed a repository that no longer exists
 
 - Removed stearnsbq/questlhsync-galaxy-xr (KernelSU modules) and its module record: the repository returns 404 on GitHub. CreoleVR/QuestLHSync stays listed.

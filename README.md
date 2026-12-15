@@ -4,7 +4,7 @@
 
 **Every community repo for the Samsung Galaxy XR (SM-I610) in one place: root tools, KernelSU modules, streaming drivers, app patches, ports and diagnostics.**
 
-[![community repos](https://img.shields.io/badge/community_repos-70-orange?style=flat-square)](#catalog)
+[![community repos](https://img.shields.io/badge/community_repos-90-orange?style=flat-square)](#catalog)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2ea44f?style=flat-square)](#suggest-a-repo)
 [![GitHub stars](https://img.shields.io/github/stars/AngelDark92/GalaxyXR-Forge?style=flat-square&label=star)](https://github.com/AngelDark92/GalaxyXR-Forge)
 [![last commit](https://img.shields.io/github/last-commit/AngelDark92/GalaxyXR-Forge?style=flat-square)](https://github.com/AngelDark92/GalaxyXR-Forge/commits/main)
@@ -19,7 +19,7 @@
 
 ---
 
-Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-I610`, Android XR): root and kernel tooling, KernelSU modules, PC VR streaming drivers, patched and ported apps, emulation, and diagnostics. Curated `2026-12-14` — 70 repos in 9 groups.
+Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-I610`, Android XR): root and kernel tooling, KernelSU modules, PC VR streaming drivers, patched and ported apps, emulation, and diagnostics. Curated `2026-12-15` — 90 repos in 9 groups.
 
 <a id="catalog"></a>
 
@@ -36,6 +36,9 @@ Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-
 | **[booinspace/galaxyxr-root](https://github.com/booinspace/galaxyxr-root)**<br>![stars](https://img.shields.io/github/stars/booinspace/galaxyxr-root?style=flat-square) | Root exploit for AZJ2 firmware using DirtyFrag CVE-2026-43284 |
 | **[compdoge/gxr-ghostlock](https://github.com/compdoge/gxr-ghostlock)**<br>![stars](https://img.shields.io/github/stars/compdoge/gxr-ghostlock?style=flat-square) | GhostLock (CVE-2026-43499) root port for firmware AZF3: source, runbook and prebuilt binaries. |
 | **[diabl0w/DFRoot](https://github.com/diabl0w/DFRoot)**<br>![stars](https://img.shields.io/github/stars/diabl0w/DFRoot?style=flat-square) ![release](https://img.shields.io/github/v/release/diabl0w/DFRoot?include_prereleases&style=flat-square&label=release) | Kernel-module loader that loads KernelSU-GXR without flashing a boot image. |
+| **[lightofmysoul/galaxyxr-audio](https://github.com/lightofmysoul/galaxyxr-audio)**<br>![stars](https://img.shields.io/github/stars/lightofmysoul/galaxyxr-audio?style=flat-square) | Mainline Linux sound card setup for Galaxy XR: AudioReach topology, ALSA UCM and CS35L45 calibration. |
+| **[lightofmysoul/galaxyxr-ubuntu-builder](https://github.com/lightofmysoul/galaxyxr-ubuntu-builder)**<br>![stars](https://img.shields.io/github/stars/lightofmysoul/galaxyxr-ubuntu-builder?style=flat-square) ![release](https://img.shields.io/github/v/release/lightofmysoul/galaxyxr-ubuntu-builder?include_prereleases&style=flat-square&label=release) | Builds Ubuntu images that boot on Galaxy XR through XrBoot. |
+| **[lightofmysoul/samsung_kernel_galaxy_xr](https://github.com/lightofmysoul/samsung_kernel_galaxy_xr)**<br>![stars](https://img.shields.io/github/stars/lightofmysoul/samsung_kernel_galaxy_xr?style=flat-square) | Galaxy XR (SM-I610) kernel source drops, one commit per firmware version. |
 | **[zeee2/galaxyXR-boundary-radius](https://github.com/zeee2/galaxyXR-boundary-radius)**<br>![stars](https://img.shields.io/github/stars/zeee2/galaxyXR-boundary-radius?style=flat-square) ![release](https://img.shields.io/github/v/release/zeee2/galaxyXR-boundary-radius?include_prereleases&style=flat-square&label=release) | Runtime circular boundary radius control for Samsung Galaxy XR (SM-I610) via KernelSU WebUI—no metamodule, no system mount (skip_mount), and no… |
 
 <a id="kernelsu-modules"></a>
@@ -47,6 +50,7 @@ Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-
 | Repository | What it does |
 | --- | --- |
 | **[4uva4ek/galaxyxr-modules](https://github.com/4uva4ek/galaxyxr-modules)**<br>![stars](https://img.shields.io/github/stars/4uva4ek/galaxyxr-modules?style=flat-square) | Controller Suite whitening and timestamp fixes, haptics, OpenXR QUALITY, OTA control and SystemUI optimization modules. |
+| **[aali195/gxr-root-modules](https://github.com/aali195/gxr-root-modules)**<br>![stars](https://img.shields.io/github/stars/aali195/gxr-root-modules?style=flat-square) ![release](https://img.shields.io/github/v/release/aali195/gxr-root-modules?include_prereleases&style=flat-square&label=release) | KernelSU modules for Galaxy XR, including a head-tracking fallback and a QuestLHSync camera relay. |
 | **[BlueScorpioVR/galaxyxr-modules](https://github.com/BlueScorpioVR/galaxyxr-modules)**<br>![stars](https://img.shields.io/github/stars/BlueScorpioVR/galaxyxr-modules?style=flat-square) | Experimental personal KernelSU modules for the Galaxy XR. |
 | **[booinspace/galaxyxr-modules](https://github.com/booinspace/galaxyxr-modules)**<br>![stars](https://img.shields.io/github/stars/booinspace/galaxyxr-modules?style=flat-square) | Modules for AZJ2 firmware |
 | **[BreadDoesStuff/galaxy-xr-modules](https://github.com/BreadDoesStuff/galaxy-xr-modules)**<br>![stars](https://img.shields.io/github/stars/BreadDoesStuff/galaxy-xr-modules?style=flat-square) | Fan control, passthrough anywhere, camera debug stream and mic gain modules. |
@@ -64,6 +68,7 @@ Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-
 | **[compdoge/gxr-root-ft](https://github.com/compdoge/gxr-root-ft)**<br>![stars](https://img.shields.io/github/stars/compdoge/gxr-root-ft?style=flat-square) ![release](https://img.shields.io/github/v/release/compdoge/gxr-root-ft?include_prereleases&style=flat-square&label=release) | Headset-side face and eye relay plus a KernelSU module for PC VR face tracking. |
 | **[compdoge/LinkFT](https://github.com/compdoge/LinkFT)**<br>![stars](https://img.shields.io/github/stars/compdoge/LinkFT?style=flat-square) ![release](https://img.shields.io/github/v/release/compdoge/LinkFT?include_prereleases&style=flat-square&label=release) | Maps the five transported Galaxy XR tongue values to the VRCFT unified expressions TongueOut, TongueLeft, TongueRight, TongueUp, and TongueDown. |
 | **[compdoge/VRCFT-ALVR-UE](https://github.com/compdoge/VRCFT-ALVR-UE)**<br>![stars](https://img.shields.io/github/stars/compdoge/VRCFT-ALVR-UE?style=flat-square) ![release](https://img.shields.io/github/v/release/compdoge/VRCFT-ALVR-UE?include_prereleases&style=flat-square&label=release) | VRCFaceTracking module that receives ALVR eye and face tracking on the PC. |
+| **[compdoge/VRCFT-GalaxyXR-Root-FT](https://github.com/compdoge/VRCFT-GalaxyXR-Root-FT)**<br>![stars](https://img.shields.io/github/stars/compdoge/VRCFT-GalaxyXR-Root-FT?style=flat-square) ![release](https://img.shields.io/github/v/release/compdoge/VRCFT-GalaxyXR-Root-FT?include_prereleases&style=flat-square&label=release) | VRCFaceTracking module that reads Galaxy XR root face and eye tracking from gxr-root-ft without ALVR. |
 | **[SinonVT/GalaxyXR-EyeTracking-Fix-Virtual-Desktop](https://github.com/SinonVT/GalaxyXR-EyeTracking-Fix-Virtual-Desktop)**<br>![stars](https://img.shields.io/github/stars/SinonVT/GalaxyXR-EyeTracking-Fix-Virtual-Desktop?style=flat-square) ![release](https://img.shields.io/github/v/release/SinonVT/GalaxyXR-EyeTracking-Fix-Virtual-Desktop?include_prereleases&style=flat-square&label=release) | Fixes eye-gaze drift on head tilt in Virtual Desktop's VRCFaceTracking module. |
 
 <a id="pcvr-drivers"></a>
@@ -75,6 +80,7 @@ Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-
 | Repository | What it does |
 | --- | --- |
 | **[4uva4ek/galaxy-xr-game-link](https://github.com/4uva4ek/galaxy-xr-game-link)**<br>![stars](https://img.shields.io/github/stars/4uva4ek/galaxy-xr-game-link?style=flat-square) ![release](https://img.shields.io/github/v/release/4uva4ek/galaxy-xr-game-link?include_prereleases&style=flat-square&label=release) | Patched Samsung Game Link (XR Link) PC driver for the Galaxy XR, with crash fixes. |
+| **[4uva4ek/xr-summary-overlay](https://github.com/4uva4ek/xr-summary-overlay)**<br>![stars](https://img.shields.io/github/stars/4uva4ek/xr-summary-overlay?style=flat-square) ![release](https://img.shields.io/github/v/release/4uva4ek/xr-summary-overlay?include_prereleases&style=flat-square&label=release) | Windows tool showing Galaxy XR telemetry in the SteamVR dashboard. |
 | **[AngelDark92/GalaxyXR-Driver](https://github.com/AngelDark92/GalaxyXR-Driver)**<br>![stars](https://img.shields.io/github/stars/AngelDark92/GalaxyXR-Driver?style=flat-square) ![release](https://img.shields.io/github/v/release/AngelDark92/GalaxyXR-Driver?include_prereleases&style=flat-square&label=release) | SteamVR driver: native headset identity, controller and throw fixes, image processing; Companion GUI. |
 | **[AngelDark92/steamlink-androidxr-patched](https://github.com/AngelDark92/steamlink-androidxr-patched)**<br>![stars](https://img.shields.io/github/stars/AngelDark92/steamlink-androidxr-patched?style=flat-square) ![release](https://img.shields.io/github/v/release/AngelDark92/steamlink-androidxr-patched?include_prereleases&style=flat-square&label=release) | Already patched SteamLink apks to be used in tandem with the Galaxy XR driver. |
 | **[BlueScorpioVR/androidInputForwarder](https://github.com/BlueScorpioVR/androidInputForwarder)**<br>![stars](https://img.shields.io/github/stars/BlueScorpioVR/androidInputForwarder?style=flat-square) ![release](https://img.shields.io/github/v/release/BlueScorpioVR/androidInputForwarder?include_prereleases&style=flat-square&label=release) | Root-only app forwarding a Bluetooth controller, keyboard and mouse to an Apollo PC. |
@@ -101,11 +107,13 @@ Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-
 
 | Repository | What it does |
 | --- | --- |
+| **[4uva4ek/galaxyxr-steamlink-patches](https://github.com/4uva4ek/galaxyxr-steamlink-patches)**<br>![stars](https://img.shields.io/github/stars/4uva4ek/galaxyxr-steamlink-patches?style=flat-square) ![release](https://img.shields.io/github/v/release/4uva4ek/galaxyxr-steamlink-patches?include_prereleases&style=flat-square&label=release) | Morphe patch source for Steam Link VR on Galaxy XR: controller velocity, pose extrapolation, Shizuku HAL tracking. |
 | **[4uva4ek/overport-galaxyxr](https://github.com/4uva4ek/overport-galaxyxr)**<br>![stars](https://img.shields.io/github/stars/4uva4ek/overport-galaxyxr?style=flat-square) ![release](https://img.shields.io/github/v/release/4uva4ek/overport-galaxyxr?include_prereleases&style=flat-square&label=release) | APK converter with a Galaxy XR preset: 3552x3840 per eye, BOOST, 90 Hz, Unity EGL fix. |
 | **[AngelDark92/xr-porting-hub](https://github.com/AngelDark92/xr-porting-hub)**<br>![stars](https://img.shields.io/github/stars/AngelDark92/xr-porting-hub?style=flat-square) ![release](https://img.shields.io/github/v/release/AngelDark92/xr-porting-hub?include_prereleases&style=flat-square&label=release) | Morphe patches for Steam Link VR on Galaxy XR: resolution, colour, mic, tracking, face bridge. |
 | **[logkim1/4XVR-GalaxyXR](https://github.com/logkim1/4XVR-GalaxyXR)**<br>![stars](https://img.shields.io/github/stars/logkim1/4XVR-GalaxyXR?style=flat-square) ![release](https://img.shields.io/github/v/release/logkim1/4XVR-GalaxyXR?include_prereleases&style=flat-square&label=release) | 4XVR video player patched for GXR: HDR tone mapping, memory fix, subtitle controls. |
 | **[Molier/openxr-dispatcher-open](https://github.com/Molier/openxr-dispatcher-open)**<br>![stars](https://img.shields.io/github/stars/Molier/openxr-dispatcher-open?style=flat-square) | Open-source drop-in replacement for the closed OpenXR dispatcher in converted Quest apps. |
 | **[RikuKunMS2/morphe-youtube-xr-patches](https://github.com/RikuKunMS2/morphe-youtube-xr-patches)**<br>![stars](https://img.shields.io/github/stars/RikuKunMS2/morphe-youtube-xr-patches?style=flat-square) ![release](https://img.shields.io/github/v/release/RikuKunMS2/morphe-youtube-xr-patches?include_prereleases&style=flat-square&label=release) | Patches for YouTube XR (Android XR / Snapdragon XR headsets), for use with Morphe — an independent, unaffiliated project. |
+| **[SinonVT/GalaxyXR-VLC](https://github.com/SinonVT/GalaxyXR-VLC)**<br>![stars](https://img.shields.io/github/stars/SinonVT/GalaxyXR-VLC?style=flat-square) ![release](https://img.shields.io/github/v/release/SinonVT/GalaxyXR-VLC?include_prereleases&style=flat-square&label=release) | VLC for Android build with an on-screen back button for Galaxy XR hand tracking. |
 
 <a id="games"></a>
 
@@ -115,6 +123,7 @@ Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-
 
 | Repository | What it does |
 | --- | --- |
+| **[Droid-Deck/DroidDeck](https://github.com/Droid-Deck/DroidDeck)**<br>![stars](https://img.shields.io/github/stars/Droid-Deck/DroidDeck?style=flat-square) ![release](https://img.shields.io/github/v/release/Droid-Deck/DroidDeck?include_prereleases&style=flat-square&label=release) | SteamOS-style Android runtime with an experimental Android XR mode; SteamVR and Galaxy XR controllers tested on device. |
 | **[evertec82/AstroQuest](https://github.com/evertec82/AstroQuest)**<br>![stars](https://img.shields.io/github/stars/evertec82/AstroQuest?style=flat-square) ![release](https://img.shields.io/github/v/release/evertec82/AstroQuest?include_prereleases&style=flat-square&label=release) | ASTRO BOT Rescue Mission via shadPS4 on standalone headsets and PC VR. |
 | **[evertec82/power-moon-vr](https://github.com/evertec82/power-moon-vr)**<br>![stars](https://img.shields.io/github/stars/evertec82/power-moon-vr?style=flat-square) ![release](https://img.shields.io/github/v/release/evertec82/power-moon-vr?include_prereleases&style=flat-square&label=release) | Super Mario Odyssey VR Mod. |
 | **[RJNY/Obtainium-Emulation-Pack](https://github.com/RJNY/Obtainium-Emulation-Pack)**<br>![stars](https://img.shields.io/github/stars/RJNY/Obtainium-Emulation-Pack?style=flat-square) ![release](https://img.shields.io/github/v/release/RJNY/Obtainium-Emulation-Pack?include_prereleases&style=flat-square&label=release) | Obtainium import list bundling Android emulator apps for one-shot install. |
@@ -129,14 +138,18 @@ Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-
 
 | Repository | What it does |
 | --- | --- |
+| **[4uva4ek/apk-uploader](https://github.com/4uva4ek/apk-uploader)**<br>![stars](https://img.shields.io/github/stars/4uva4ek/apk-uploader?style=flat-square) ![release](https://img.shields.io/github/v/release/4uva4ek/apk-uploader?include_prereleases&style=flat-square&label=release) | Android app that installs APKs and game caches on Galaxy XR over ADB. |
 | **[aali195/gxr-tools](https://github.com/aali195/gxr-tools)**<br>![stars](https://img.shields.io/github/stars/aali195/gxr-tools?style=flat-square) ![release](https://img.shields.io/github/v/release/aali195/gxr-tools?include_prereleases&style=flat-square&label=release) | GXR Profiler telemetry recording, plus GXR Manager diagnostics, apps, files and settings tools with confirmation-gated device changes. |
 | **[aali195/steamvr-addon-manager](https://github.com/aali195/steamvr-addon-manager)**<br>![stars](https://img.shields.io/github/stars/aali195/steamvr-addon-manager?style=flat-square) ![release](https://img.shields.io/github/v/release/aali195/steamvr-addon-manager?include_prereleases&style=flat-square&label=release) | A lightweight Windows tool for managing SteamVR drivers and startup overlays by editing SteamVR's config files (before SteamVR is run). |
 | **[AmeChanRain/MicDotDisabler](https://github.com/AmeChanRain/MicDotDisabler)**<br>![stars](https://img.shields.io/github/stars/AmeChanRain/MicDotDisabler?style=flat-square) | Hides the Android privacy indicator dot, built for Android XR devices. |
 | **[AngelDark92/SteamVRColourLab](https://github.com/AngelDark92/SteamVRColourLab)**<br>![stars](https://img.shields.io/github/stars/AngelDark92/SteamVRColourLab?style=flat-square) ![release](https://img.shields.io/github/v/release/AngelDark92/SteamVRColourLab?include_prereleases&style=flat-square&label=release) | In-headset colour test suite: gradients, dark scenes, 8-bit vs 10-bit comparison. |
+| **[anthkeller/GalaxyXR-CameraProbe](https://github.com/anthkeller/GalaxyXR-CameraProbe)**<br>![stars](https://img.shields.io/github/stars/anthkeller/GalaxyXR-CameraProbe?style=flat-square) | Camera2 probe app for Galaxy XR's cameras with YUV capture, experimental DEPTH16 and ADB export. |
 | **[CurvSurf/PointCloudRecorder-GalaxyXR](https://github.com/CurvSurf/PointCloudRecorder-GalaxyXR)**<br>![stars](https://img.shields.io/github/stars/CurvSurf/PointCloudRecorder-GalaxyXR?style=flat-square) | Records point clouds from Galaxy XR ARCore depth maps. |
 | **[dli7319/galaxy-xr-rx-qr-code-generator](https://github.com/dli7319/galaxy-xr-rx-qr-code-generator)**<br>![stars](https://img.shields.io/github/stars/dli7319/galaxy-xr-rx-qr-code-generator?style=flat-square) | Generates the QR code for Galaxy XR prescription (RX) lens inserts. |
 | **[ImranR98/Obtainium](https://github.com/ImranR98/Obtainium)**<br>![stars](https://img.shields.io/github/stars/ImranR98/Obtainium?style=flat-square) ![release](https://img.shields.io/github/v/release/ImranR98/Obtainium?include_prereleases&style=flat-square&label=release) | Android app updater that installs and tracks APKs straight from their sources. |
+| **[lightofmysoul/galaxyxr-mini-tools](https://github.com/lightofmysoul/galaxyxr-mini-tools)**<br>![stars](https://img.shields.io/github/stars/lightofmysoul/galaxyxr-mini-tools?style=flat-square) | Root C tools for Galaxy XR: map super partitions, mount encrypted data, read RPMB, turn display panels off. |
 | **[perillamint/galaxy-xr-lenscal](https://github.com/perillamint/galaxy-xr-lenscal)**<br>![stars](https://img.shields.io/github/stars/perillamint/galaxy-xr-lenscal?style=flat-square) | Lens calibration QR builder for Galaxy XR. |
+| **[ryush00/GXRAwake](https://github.com/ryush00/GXRAwake)**<br>![stars](https://img.shields.io/github/stars/ryush00/GXRAwake?style=flat-square) ![release](https://img.shields.io/github/v/release/ryush00/GXRAwake?include_prereleases&style=flat-square&label=release) | Accessibility app that auto-confirms Galaxy XR's eyes-monitor sleep prompt. |
 | **[tw0b33rs/xr-native-sensor-access](https://github.com/tw0b33rs/xr-native-sensor-access)**<br>![stars](https://img.shields.io/github/stars/tw0b33rs/xr-native-sensor-access?style=flat-square) | Raw low-latency IMU sensor access for Galaxy XR apps (NDK/C++ sample). |
 | **[whyorean/AuroraStore](https://github.com/whyorean/AuroraStore)**<br>![stars](https://img.shields.io/github/stars/whyorean/AuroraStore?style=flat-square) | Google Play client: search, download and update Play apps and APKs on device. |
 
@@ -150,9 +163,15 @@ Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-
 | --- | --- |
 | **[andreylukin/mind-castle](https://github.com/andreylukin/mind-castle)**<br>![stars](https://img.shields.io/github/stars/andreylukin/mind-castle?style=flat-square) | Streams Mac windows into the Galaxy XR over USB. |
 | **[BlueScorpioVR/ScreenStreamerXR](https://github.com/BlueScorpioVR/ScreenStreamerXR)**<br>![stars](https://img.shields.io/github/stars/BlueScorpioVR/ScreenStreamerXR?style=flat-square) ![release](https://img.shields.io/github/v/release/BlueScorpioVR/ScreenStreamerXR?include_prereleases&style=flat-square&label=release) | Android XR screen-streaming app for Twitch, YouTube, custom RTMP and OmniStream, with chat, alerts and recording. |
+| **[booinspace/galaxyxr-custom-home](https://github.com/booinspace/galaxyxr-custom-home)**<br>![stars](https://img.shields.io/github/stars/booinspace/galaxyxr-custom-home?style=flat-square) ![release](https://img.shields.io/github/v/release/booinspace/galaxyxr-custom-home?include_prereleases&style=flat-square&label=release) | Black Home Space environment for Galaxy XR using the launcher environment slot; no root needed. |
+| **[dongridong/Galaxy_for_teleoperation](https://github.com/dongridong/Galaxy_for_teleoperation)**<br>![stars](https://img.shields.io/github/stars/dongridong/Galaxy_for_teleoperation?style=flat-square) | Unity app for Galaxy XR that streams HMD, hand-joint and controller poses to a PC over TCP for robot teleoperation. |
 | **[hyunaseo/OpenAI-for-Galaxy-XR](https://github.com/hyunaseo/OpenAI-for-Galaxy-XR)**<br>![stars](https://img.shields.io/github/stars/hyunaseo/OpenAI-for-Galaxy-XR?style=flat-square) | Showcase: passthrough capture with OpenAI multimodal voice queries on Galaxy XR. |
 | **[HyunsooleePG/GalaxyXR_Passthrough_WebCamTexture](https://github.com/HyunsooleePG/GalaxyXR_Passthrough_WebCamTexture)**<br>![stars](https://img.shields.io/github/stars/HyunsooleePG/GalaxyXR_Passthrough_WebCamTexture?style=flat-square) | Unity sample: access the passthrough camera texture on Galaxy XR. |
+| **[Jax-Danger/Godot-Samsung-XR](https://github.com/Jax-Danger/Godot-Samsung-XR)**<br>![stars](https://img.shields.io/github/stars/Jax-Danger/Godot-Samsung-XR?style=flat-square) | Godot 4 passthrough starter project and OpenXR setup guide for Galaxy XR. |
 | **[mathewvarghesemanu/android-xr-immersive-video-player](https://github.com/mathewvarghesemanu/android-xr-immersive-video-player)**<br>![stars](https://img.shields.io/github/stars/mathewvarghesemanu/android-xr-immersive-video-player?style=flat-square) | 180° SBS 3D VR video player for Galaxy XR with pitch reposition. |
+| **[MinJunKang/GalaxyXR-360](https://github.com/MinJunKang/GalaxyXR-360)**<br>![stars](https://img.shields.io/github/stars/MinJunKang/GalaxyXR-360?style=flat-square) | Pipeline that generates 360° video and photos, plus the Calm 360 Jetpack XR player for Galaxy XR. |
+| **[TakahiroMiyaura/AndroidXR-UnityTemplates](https://github.com/TakahiroMiyaura/AndroidXR-UnityTemplates)**<br>![stars](https://img.shields.io/github/stars/TakahiroMiyaura/AndroidXR-UnityTemplates?style=flat-square) ![release](https://img.shields.io/github/v/release/TakahiroMiyaura/AndroidXR-UnityTemplates?include_prereleases&style=flat-square&label=release) | Unity CLI project templates for Android XR and Galaxy XR with OpenXR, passthrough and MRTK3 variants. |
+| **[Zinthorr/Zinthorrs-World](https://github.com/Zinthorr/Zinthorrs-World)**<br>![stars](https://img.shields.io/github/stars/Zinthorr/Zinthorrs-World?style=flat-square) | WebXR 3D Earth and 360° Street View explorer built for Galaxy XR. |
 
 <a id="foundations"></a>
 
@@ -164,6 +183,7 @@ Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-
 | --- | --- |
 | **[CreoleVR/QuestLHSync](https://github.com/CreoleVR/QuestLHSync)**<br>![stars](https://img.shields.io/github/stars/CreoleVR/QuestLHSync?style=flat-square) ![release](https://img.shields.io/github/v/release/CreoleVR/QuestLHSync?include_prereleases&style=flat-square&label=release) | QuestLHSync project aligning Lighthouse devices to a headset's own camera tracking, with Galaxy XR support. |
 | **[diabl0w/KernelSU](https://github.com/diabl0w/KernelSU)**<br>![stars](https://img.shields.io/github/stars/diabl0w/KernelSU?style=flat-square) ![release](https://img.shields.io/github/v/release/diabl0w/KernelSU?include_prereleases&style=flat-square&label=release) | KernelSU fork with the samsung-v1.0 branch that KernelSU-GXR builds on. |
+| **[GodotVR/godot_openxr_vendors](https://github.com/GodotVR/godot_openxr_vendors)**<br>![stars](https://img.shields.io/github/stars/GodotVR/godot_openxr_vendors?style=flat-square) | Godot 4 OpenXR vendors plugin, including the Android XR extensions used on Galaxy XR. |
 | **[JICA98/Bachata-S4](https://github.com/JICA98/Bachata-S4)**<br>![stars](https://img.shields.io/github/stars/JICA98/Bachata-S4?style=flat-square) ![release](https://img.shields.io/github/v/release/JICA98/Bachata-S4?include_prereleases&style=flat-square&label=release) | Bachata S4 releases, compatibility reports, and public community portal |
 | **[MorpheApp/morphe-manager](https://github.com/MorpheApp/morphe-manager)**<br>![stars](https://img.shields.io/github/stars/MorpheApp/morphe-manager?style=flat-square) ![release](https://img.shields.io/github/v/release/MorpheApp/morphe-manager?include_prereleases&style=flat-square&label=release) | The on-device Morphe patcher that applies .mpp patch bundles. |
 | **[MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches)**<br>![stars](https://img.shields.io/github/stars/MorpheApp/morphe-patches?style=flat-square) ![release](https://img.shields.io/github/v/release/MorpheApp/morphe-patches?include_prereleases&style=flat-square&label=release) | Morphe's base patch library; the groundwork for Galaxy XR patch bundles. |
@@ -198,12 +218,12 @@ This repo is agent-ready. Start with [`AGENTS.md`](AGENTS.md); [`catalog.json`](
 
 ## Changelog
 
+- `2026-12-15` — Added 20 Galaxy XR repositories
 - `2026-12-14` — Removed a repository that no longer exists
 - `2026-12-14` — galaxyxr-boundary-radius added
 - `2026-12-12` — Removed two repositories that no longer exist
 - `2026-12-12` — morphe-youtube-xr-patches added
 - `2026-11-21` — GXR Tools catalog refresh and a source-only AZJ2 SystemUI port
-- `2026-11-15` — Owner-reported AZF3 coverage for the 32 untargeted module records
 
 Full history: [`CHANGELOG.md`](CHANGELOG.md) · [site Changelog tab](https://angeldark92.github.io/GalaxyXR-Forge/#changelog).
 
@@ -213,4 +233,4 @@ Full history: [`CHANGELOG.md`](CHANGELOG.md) · [site Changelog tab](https://ang
 - Rooting and module installation carry risk; read the owning project's docs first.
 - No game files, firmware dumps or proprietary binaries are distributed here.
 
-<div align="center"><sub>Curated 2026-12-14 · 70 repos</sub></div>
+<div align="center"><sub>Curated 2026-12-15 · 90 repos</sub></div>

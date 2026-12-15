@@ -1,0 +1,9 @@
+{
+  "repo": "TakahiroMiyaura/AndroidXR-UnityTemplates",
+  "url": "https://github.com/TakahiroMiyaura/AndroidXR-UnityTemplates",
+  "about": "Unity CLI project templates for Android XR and Galaxy XR with OpenXR, passthrough and MRTK3 variants.",
+  "license": "BSL-1.0",
+  "release": "v2.7.0",
+  "added": "2026-12-15",
+  "tags": ["androidxr", "galaxyxr", "mrtk3", "openxr"]
+}

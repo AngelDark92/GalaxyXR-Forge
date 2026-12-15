@@ -1,0 +1,9 @@
+{
+  "repo": "4uva4ek/xr-summary-overlay",
+  "url": "https://github.com/4uva4ek/xr-summary-overlay",
+  "about": "Windows tool showing Galaxy XR telemetry in the SteamVR dashboard.",
+  "license": null,
+  "release": "v0.1.4",
+  "added": "2026-12-15",
+  "tags": ["galaxy", "telemetry", "steamvr", "dashboard"]
+}

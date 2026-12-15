@@ -1,0 +1,9 @@
+{
+  "repo": "aali195/gxr-root-modules",
+  "url": "https://github.com/aali195/gxr-root-modules",
+  "about": "KernelSU modules for Galaxy XR, including a head-tracking fallback and a QuestLHSync camera relay.",
+  "license": "MIT",
+  "release": "headtracking-auto/v0.1.0",
+  "added": "2026-12-15",
+  "tags": ["personal", "samsung", "galaxy", "kernelsu"]
+}

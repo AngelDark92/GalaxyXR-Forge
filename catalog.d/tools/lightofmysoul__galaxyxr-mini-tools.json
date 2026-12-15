@@ -1,0 +1,9 @@
+{
+  "repo": "lightofmysoul/galaxyxr-mini-tools",
+  "url": "https://github.com/lightofmysoul/galaxyxr-mini-tools",
+  "about": "Root C tools for Galaxy XR: map super partitions, mount encrypted data, read RPMB, turn display panels off.",
+  "license": "MIT",
+  "release": null,
+  "added": "2026-12-15",
+  "tags": ["small", "tools", "samsung", "galaxy"]
+}

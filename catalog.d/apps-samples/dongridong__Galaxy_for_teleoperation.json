@@ -1,0 +1,9 @@
+{
+  "repo": "dongridong/Galaxy_for_teleoperation",
+  "url": "https://github.com/dongridong/Galaxy_for_teleoperation",
+  "about": "Unity app for Galaxy XR that streams HMD, hand-joint and controller poses to a PC over TCP for robot teleoperation.",
+  "license": null,
+  "release": null,
+  "added": "2026-12-15",
+  "tags": ["galaxy", "robot", "teleopeartion"]
+}

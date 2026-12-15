@@ -1,0 +1,9 @@
+{
+  "repo": "4uva4ek/apk-uploader",
+  "url": "https://github.com/4uva4ek/apk-uploader",
+  "about": "Android app that installs APKs and game caches on Galaxy XR over ADB.",
+  "license": "GPL-3.0",
+  "release": "v0.4.2",
+  "added": "2026-12-15",
+  "tags": ["installs", "files", "game", "caches"]
+}

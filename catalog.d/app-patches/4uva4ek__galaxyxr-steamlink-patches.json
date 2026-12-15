@@ -1,0 +1,9 @@
+{
+  "repo": "4uva4ek/galaxyxr-steamlink-patches",
+  "url": "https://github.com/4uva4ek/galaxyxr-steamlink-patches",
+  "about": "Morphe patch source for Steam Link VR on Galaxy XR: controller velocity, pose extrapolation, Shizuku HAL tracking.",
+  "license": "GPL-3.0",
+  "release": "v1.1.0",
+  "added": "2026-12-15",
+  "tags": ["4uva4ek", "controller", "patches", "steam"]
+}

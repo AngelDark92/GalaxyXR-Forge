@@ -1,0 +1,9 @@
+{
+  "repo": "compdoge/VRCFT-GalaxyXR-Root-FT",
+  "url": "https://github.com/compdoge/VRCFT-GalaxyXR-Root-FT",
+  "about": "VRCFaceTracking module that reads Galaxy XR root face and eye tracking from gxr-root-ft without ALVR.",
+  "license": "MIT",
+  "release": "v1.0.0",
+  "added": "2026-12-15",
+  "tags": ["vrcfacetracking", "module", "galaxy", "root"]
+}

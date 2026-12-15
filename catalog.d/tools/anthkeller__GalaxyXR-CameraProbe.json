@@ -1,0 +1,9 @@
+{
+  "repo": "anthkeller/GalaxyXR-CameraProbe",
+  "url": "https://github.com/anthkeller/GalaxyXR-CameraProbe",
+  "about": "Camera2 probe app for Galaxy XR's cameras with YUV capture, experimental DEPTH16 and ADB export.",
+  "license": null,
+  "release": null,
+  "added": "2026-12-15",
+  "tags": ["native", "samsung", "galaxy", "camera"]
+}

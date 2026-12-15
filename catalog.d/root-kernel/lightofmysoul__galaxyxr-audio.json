@@ -1,0 +1,9 @@
+{
+  "repo": "lightofmysoul/galaxyxr-audio",
+  "url": "https://github.com/lightofmysoul/galaxyxr-audio",
+  "about": "Mainline Linux sound card setup for Galaxy XR: AudioReach topology, ALSA UCM and CS35L45 calibration.",
+  "license": "MIT",
+  "release": null,
+  "added": "2026-12-15",
+  "tags": ["samsung", "galaxy", "sound", "card"]
+}

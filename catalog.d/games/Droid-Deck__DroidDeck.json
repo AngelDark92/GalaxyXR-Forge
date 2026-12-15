@@ -1,0 +1,9 @@
+{
+  "repo": "Droid-Deck/DroidDeck",
+  "url": "https://github.com/Droid-Deck/DroidDeck",
+  "about": "SteamOS-style Android runtime with an experimental Android XR mode; SteamVR and Galaxy XR controllers tested on device.",
+  "license": "GPL-3.0",
+  "release": "0.8.0085",
+  "added": "2026-12-15",
+  "tags": ["droiddeck", "brings", "steamos", "experience"]
+}

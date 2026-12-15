@@ -1,0 +1,9 @@
+{
+  "repo": "ryush00/GXRAwake",
+  "url": "https://github.com/ryush00/GXRAwake",
+  "about": "Accessibility app that auto-confirms Galaxy XR's eyes-monitor sleep prompt.",
+  "license": null,
+  "release": "v0.2.0",
+  "added": "2026-12-15",
+  "tags": ["galaxy", "android"]
+}

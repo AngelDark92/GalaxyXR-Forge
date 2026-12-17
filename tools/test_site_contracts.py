@@ -545,29 +545,57 @@ class NewWindow(unittest.TestCase):
             ]
         }
 
-    def test_count_new_is_five_days(self):
-        today = date.today()
-        dates = [
-            today.isoformat(),
-            (today - timedelta(days=4)).isoformat(),
-            (today - timedelta(days=5)).isoformat(),
-            (today - timedelta(days=30)).isoformat(),
-            None,
-            "not-a-date",
-        ]
-        self.assertEqual(build.count_new(self.cat(dates)), 2)
-        self.assertEqual(build.count_new(self.cat(dates), days=5), 2)
-
     def test_cards_carry_data_added_only_when_dated(self):
         today = date.today().isoformat()
         rendered = build.render_sections(self.cat([today, None]))
         self.assertIn(f'data-added="{today}"', rendered)
         self.assertEqual(rendered.count("data-added="), 1)
 
-    def test_new_chip_starts_at_the_build_count(self):
+    def test_new_chip_has_no_build_time_number(self):
         today = date.today().isoformat()
         chips = build.render_status_chips(self.cat([today, None]))
-        self.assertIn(f'id="cnt-new">{build.count_new(self.cat([today, None]))}</b>', chips)
+        self.assertIn('<b id="cnt-new" hidden></b>', chips)
+        self.assertFalse(hasattr(build, "count_new"), "the NEW count is browser-side only")
+
+    def test_script_reveals_the_new_count(self):
+        # setCount must clear `hidden`, or the empty chip number never shows.
+        m = re.search(r"function setCount\(id, n\) \{(.*?)\n  \}", build.SITE_TEMPLATE, re.S)
+        self.assertIsNotNone(m)
+        self.assertIn("el.hidden = false", m.group(1))
+
+    def test_generated_output_does_not_depend_on_the_build_date(self):
+        """Render everything on two different days: the bytes must be identical.
+
+        A build-date value in the output makes the daily CI rebuild differ from
+        the committed files as soon as an entry leaves the NEW window.
+        """
+        real_date = build.date
+
+        def render_on(day):
+            class FrozenDate(real_date):
+                @classmethod
+                def today(cls):
+                    return day
+
+            build.date = FrozenDate
+            try:
+                cat = build.load_catalog()
+                changelog = build.load_changelog()
+                modules = build.load_modules(cat)
+                news = build.load_news()
+                return (
+                    build.render_readme(cat, changelog),
+                    build.render_changelog_md(changelog),
+                    build.render_site(cat, changelog, modules, news),
+                    build.render_news_index(news, cat),
+                )
+            finally:
+                build.date = real_date
+
+        first = render_on(real_date(2026, 1, 1))
+        second = render_on(real_date(2030, 6, 30))
+        for name, a, b in zip(("README", "CHANGELOG", "site", "news index"), first, second):
+            self.assertEqual(a, b, f"{name} changes with the build date")
 
 
 # ---------------------------------------------------------------------------

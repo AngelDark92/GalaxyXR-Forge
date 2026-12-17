@@ -748,7 +748,9 @@ def newest_date(cat, changelog):
     """
     dates = [r.get("added") for g in cat["groups"] for r in g["repos"] if r.get("added")]
     dates += [e.get("date") for e in changelog.get("entries", []) if e.get("date")]
-    return max(dates) if dates else date.today().isoformat()
+    if not dates:
+        raise ValueError("cannot derive the updated date: no catalog or changelog entry has a date")
+    return max(dates)
 
 
 def render_readme(cat, changelog):
@@ -886,32 +888,10 @@ def render_chips(cat):
     return "\n        ".join(chips)
 
 
-def count_new(cat, days=5):
-    """How many repos were added within the last `days` days, by the build date.
-
-    The site recomputes this in the browser on every load (see the NEW badge JS);
-    this build-time number is only the starting value before scripts run.
-    """
-    today = date.today()
-    n = 0
-    for g in cat["groups"]:
-        for r in g["repos"]:
-            added = r.get("added")
-            if not added:
-                continue
-            try:
-                when = date(int(str(added)[0:4]), int(str(added)[5:7]), int(str(added)[8:10]))
-            except (TypeError, ValueError):
-                continue
-            if 0 <= (today - when).days < days:
-                n += 1
-    return n
-
-
 def render_status_chips(cat):
     total = sum(len(g["repos"]) for g in cat["groups"])
     spec = [
-        ("new", "New", "cnt-new", count_new(cat),
+        ("new", "New", "cnt-new", None,
          "Show only repositories added in the last 5 days. Combines with the other mark filters (AND)."),
         ("fav", "\u2605 Favourites", "cnt-fav", 0,
          "Show only favourites. Combines with the other mark filters (AND)."),
@@ -922,10 +902,13 @@ def render_status_chips(cat):
     ]
     chips = []
     for key, label, chip_id, start, title in spec:
+        # The New count depends on today's date, so it is never baked into the
+        # page: the chip ships an empty hidden number and the script fills it in.
+        number = f'<b id="{chip_id}">{start}</b>' if start is not None else f'<b id="{chip_id}" hidden></b>'
         chips.append(
             f'<button type="button" class="chip" data-status="{key}" aria-pressed="false" '
             f'title="{html.escape(title, quote=True)}">'
-            f'<span class="lbl">{label}</span><b id="{chip_id}">{start}</b></button>'
+            f'<span class="lbl">{label}</span>{number}</button>'
         )
     return "\n        ".join(chips)
 
@@ -1824,7 +1807,7 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
   }
   function setCount(id, n) {
     var el = document.getElementById(id);
-    if (el) el.textContent = n;
+    if (el) { el.textContent = n; el.hidden = false; }
   }
 
   function apply() {

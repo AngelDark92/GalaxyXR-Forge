@@ -67,6 +67,27 @@ It refuses private, archived, already-listed repos **and repos that already have
 5. Review `git diff` — the README table, the site cards and the Changelog tab all come from your files.
 6. Commit and push: stage the entry, the changelog file and every regenerated file, commit, and push the current branch. This is standing authorization — do not stop to ask. If the push is rejected, open a PR. Leave unrelated user edits out of the commit.
 
+## Removing a repo
+
+Prefer the tool:
+
+```sh
+python tools/remove-repo.py owner/name --issue 12 --reason "the repository returns 404"
+```
+
+It deletes the entry file and the `modules.d/` record (if any), writes a `changelog.d/` line, and rebuilds every generated file. Review the diff, then commit and push. Running it again for a repo that is already gone exits 2 and changes nothing.
+
+### Unavailable repos open issues
+
+The daily `validate` run on main checks every catalog URL and repo. A repo that answers 404/410, was renamed or transferred, or is archived does not fail the run. `tools/sync-dead-repos.py` opens one issue per repo instead:
+
+- Title `Repo unavailable: owner/name`, label `dead-repo`, hidden marker `<!-- forge-dead-repo: owner/name -->` in the body. The marker is how duplicates are avoided, so do not edit it out.
+- Same problem on the next run: nothing happens. Problem text changed: one comment and an updated body. Repo answers again: one comment, issue closed. Closed by a person: left closed unless the problem text changes.
+- Adding the `remove-repo` label runs `remove-repo.yml`. It checks that the labeler has write, maintain or admin access and that the issue was opened by the bot, runs `remove-repo.py`, and opens the PR `remove-repo/issue-N` with `Closes #N`. Merging it closes the issue. Do not add the label yourself; it is the owner's decision.
+- Rate limits, 5xx, timeouts and crashes are not "unavailable". They fail the run and open nothing.
+
+On a pull request only the entries it adds or changes can fail the link and repo checks.
+
 ## When the PR conflicts
 
 Only generated files can conflict now. Do not hand-resolve. On the PR branch:
@@ -75,7 +96,7 @@ Only generated files can conflict now. Do not hand-resolve. On the PR branch:
 python tools/repair-add-pr.py --main origin/main
 ```
 
-It resets the branch onto main, rewrites this branch's entry file and changelog file with the **original** `added` date, rebuilds and commits. The date is data: a rebase must never re-date an entry, or the NEW badge silently restarts.
+It resets the branch onto main, rewrites this branch's entry file and changelog file with the **original** `added` date, rebuilds and commits. A removal PR is repaired the same way: the entry and its module record are deleted again and the changelog line keeps its date. The date is data: a rebase must never re-date an entry, or the NEW badge silently restarts.
 
 ## Pitfalls
 

@@ -17,11 +17,12 @@ GalaxyXR-Forge is the community index for **Samsung Galaxy XR** (SM-I610, Androi
 7. Links only: never copy code, binaries or proprietary blobs from catalogued repos into this one.
 8. Keep every tool in `tools/` dependency-free (Python 3.10+, stdlib only) so any host can run them.
 9. Add repos with `python tools/add-repo.py <url> --group <id>` — it validates visibility, writes the entry and changelog, rebuilds every generated file and runs both checks. Do not hand-write entries when the tool can do it.
-10. CI is the gate: `validate.yml` re-runs the build, fails any PR whose generated files differ (stale or hand-edited), and runs the link and repo-state checks. On a PR only the entries it adds or changes (`tools/changed-repos.py`) can fail those checks; dead existing entries show as warnings there and fail `validate` on main and its daily schedule — remove or fix them on main. A red PR is not reviewable.
-11. Entries are one file each, so two pending adds never touch the same file; only generated files can conflict. Never hand-resolve those: run `python tools/repair-add-pr.py --main origin/main` on the branch. It resets onto main, rewrites this branch's entry file with its **original** `added` date (or the news post with its original `date`), rebuilds and commits. `added` is a fact — a rebase must never re-date an entry.
+10. CI is the gate: `validate.yml` re-runs the build, fails any PR whose generated files differ (stale or hand-edited), and runs the link and repo-state checks. On a PR only the entries it adds or changes (`tools/changed-repos.py`) can fail those checks; dead existing entries only warn there. On main and the daily schedule a repo that is gone (404/410), renamed, transferred or archived does not fail `validate`: `tools/sync-dead-repos.py` opens one `dead-repo` issue per repo (hidden marker `<!-- forge-dead-repo: owner/name -->` prevents duplicates). Adding the `remove-repo` label to that issue runs `remove-repo.yml`, which opens a PR that removes the entry. Rate limits, 5xx, network errors, script crashes, stale generated files and test failures still fail the run. A red PR is not reviewable.
+11. Entries are one file each, so two pending adds never touch the same file; only generated files can conflict. Never hand-resolve those: run `python tools/repair-add-pr.py --main origin/main` on the branch. It resets onto main, rewrites this branch's entry file with its **original** `added` date (or the news post with its original `date`; or, for a removal PR, deletes the entry again and keeps the changelog line's date), rebuilds and commits. `added` is a fact — a rebase must never re-date an entry.
 12. `catalog.json` has no `updated` field: `build.py` derives it from entry and changelog dates, so one PR cannot overwrite another's stamp.
 13. Open in-repo PRs are rebased automatically when `main` moves (`rebase-open-prs.yml`): clean rebase pushed as-is, conflict rebuilt by `repair-add-pr.py`, then `validate.yml` is dispatched on the branch. Fork PRs are skipped — this workflow cannot push to them.
 14. `main` has branch protection requiring the `catalog` status. `validate.yml` publishes it as a **commit status**, not only a check run: a check run from a dispatched run is not attached to the pull request, so protection would sit at "blocked" forever. Admins are exempt, so direct pushes still work.
+15. Generated output never depends on the build date. The NEW count and badge are browser-side (`data-added`); `tools/test_site_contracts.py` renders on two dates and compares bytes. Do not add `date.today()` to anything `build.py` writes.
 
 ## Layout
 
@@ -39,9 +40,13 @@ GalaxyXR-Forge is the community index for **Samsung Galaxy XR** (SM-I610, Androi
 | `tools/changed-repos.py` | Lists entries a branch adds or changes; scopes the PR link and repo checks |
 | `tools/add-repo.py` | One-command contributor tool: validate, entry + changelog, rebuild, checks |
 | `tools/add-news.py` | One-command news post: validate against the catalog, write `news.d/`, rebuild |
-| `tools/repair-add-pr.py` | Rebuilds a conflicted add-PR or news PR on main; keeps the entry's original `added` / `date` |
+| `tools/repair-add-pr.py` | Rebuilds a conflicted add-PR, removal PR or news PR on main; keeps the entry's original `added` / `date` |
+| `tools/remove-repo.py` | Removes one entry, its `modules.d/` record and writes the changelog line, then rebuilds |
+| `tools/sync-dead-repos.py` | Turns the `--report` JSON of `check-links.py` / `check-repos.py` into one `dead-repo` issue per unavailable repo (dedup by hidden marker, comment on change, close on recovery) |
+| `tools/test_dead_repos.py` | Tests for the issue sync, the `--report` modes, `remove-repo.py` and removal-PR repair |
 | `tools/issue-payload.py` | Turns an `add-repo` or `add-news` issue body into the JSON payload the tools read |
-| `.github/workflows/validate.yml` | PR gate: catalog check, generated files fresh, links, repo state |
+| `.github/workflows/validate.yml` | PR gate: catalog check, generated files fresh, links, repo state. On main and the daily schedule it also syncs `dead-repo` issues |
+| `.github/workflows/remove-repo.yml` | Issue labelled `remove-repo` (on a bot-opened `dead-repo` issue, by someone with write access) → branch + PR through `remove-repo.py` |
 | `.github/workflows/add-repo.yml` | Issue labelled `add-repo` → branch + PR through `add-repo.py` |
 | `.github/workflows/add-news.yml` | Issue labelled `add-news` or titled `News: …` → branch + PR through `add-news.py` |
 | `.github/workflows/rebase-open-prs.yml` | On every `main` push: rebases open PRs, repairs conflicts, re-runs `validate` |
@@ -74,6 +79,8 @@ Nested checkouts inside `gxr-kernel/` are separate GitHub repos (some private): 
 | Task | Do this |
 | --- | --- |
 | Add / update / remove a catalog entry (plus its changelog entry) | Follow `.opencode/skills/galaxyxr-forge-catalog/SKILL.md` |
+| Remove a repo from the catalog | `python tools/remove-repo.py owner/name --issue N`, review the diff, commit and push. For a `Repo unavailable: owner/name` issue, the owner adds the `remove-repo` label and `remove-repo.yml` opens the PR; never label it yourself |
+| A `dead-repo` issue appeared | The daily run found the repo gone, renamed, transferred or archived. Check it; keep the entry (close the issue), fix the entry by hand, or let the owner label it `remove-repo` |
 | A visitor proposed a repo (issue labelled `add-repo`) | `add-repo.yml` already ran `tools/add-repo.py` and opened a PR; review and merge it |
 | Post or edit a news item on the site | `.opencode/skills/galaxyxr-forge-news/SKILL.md` — site form, `python tools/add-news.py`, or hand-write one `news.d/` file |
 | Find where a repo or project lives; which repo to touch | `.opencode/skills/galaxyxr-forge-map/SKILL.md` |
@@ -105,6 +112,8 @@ Nested checkouts inside `gxr-kernel/` are separate GitHub repos (some private): 
 - `python tools/check-links.py` reports no failures.
 - `validate.yml` is green on the PR: catalog check, stale-generated check, links, repo state.
 - A bot PR (`add-repo.yml`) dispatches `validate.yml` on its branch explicitly: a branch pushed with `GITHUB_TOKEN` never fires `pull_request`, so without the dispatch the gate would silently not run.
+- `python -B tools/test_dead_repos.py` passes; it covers the issue sync, the `--report` modes, `remove-repo.py` and removal-PR repair.
+- `python tools/check-links.py --report links.json` and `python tools/check-repos.py --report repos.json` exit 0 when the only problems are unavailable repos, and exit 1 for anything they cannot judge (rate limit, 5xx, network).
 - `python tools/check-repos.py` reports no renames, transfers, archived or missing repos. A renamed repo still answers, so link checks alone will not catch it.
 - Every completed change is committed and pushed; `git status --short` shows only unrelated user edits before you report done.
 - Never claim the Pages site updated without fetching the live URL.

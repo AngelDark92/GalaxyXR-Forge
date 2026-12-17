@@ -18,6 +18,11 @@ A rebuild is: take main, write this branch's one file again.
 The catalog path runs first. Only when the branch adds no catalog entry does the
 news path run, with the same steps and the post's original date/slug instead.
 
+A third kind is a removal (tools/remove-repo.py): the branch deletes an entry that
+main still has. It adds nothing, so it is not repaired as an add. Main is reset,
+the entry and its module record are deleted again, and the branch's own changelog
+line is written back with its original date.
+
 Usage:
     python tools/repair-add-pr.py                  # the single entry/post this branch adds
     python tools/repair-add-pr.py --repo o/n       # pick one if the branch adds several repos
@@ -222,6 +227,59 @@ def repair_news(args):
     return 0
 
 
+def repair_removal(args, full):
+    """Removal PR: reset onto main, delete the entry (and module record) again."""
+    old_log = read_changelog_entry(ROOT, full)
+    if old_log is None:
+        # read_changelog_entry matches the cased name; retry case-insensitively.
+        folder = ROOT / "changelog.d"
+        for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+            entry = json.loads(path.read_text(encoding="utf-8"))
+            if full in " ".join(entry.get("items", [])).lower():
+                old_log = entry
+                break
+    if old_log is None or not old_log.get("date"):
+        raise SystemExit(f"error: no changelog entry on this branch mentions {full}; cannot rebuild the removal")
+    print(f"removal: {full}")
+    print(f"date:    {old_log['date']} (kept, not rewritten)")
+
+    if args.dry_run:
+        print("planned changelog:", json.dumps(old_log, ensure_ascii=False))
+        return 0
+
+    print(f"rebuilding the branch on {args.main}")
+    git("reset", "--hard", args.main)
+
+    gxr = load_build()
+    group, entry = None, None
+    for g in gxr.load_catalog()["groups"]:
+        for r in g["repos"]:
+            if r["repo"].lower() == full:
+                group, entry = g, r
+    if entry is None:
+        raise SystemExit(f"error: {full} is not on {args.main}; nothing left to remove")
+    paths = [gxr.repo_path(group["id"], entry["repo"])]
+    module_name = f"{entry['repo'].replace('/', '__')}.json".lower()
+    if gxr.MODULES_DIR.is_dir():
+        paths += [p for p in gxr.MODULES_DIR.glob("*.json") if p.name.lower() == module_name]
+    for path in paths:
+        path.unlink()
+    log_path = gxr.write_changelog_entry({k: old_log[k] for k in ("date", "title", "items")})
+
+    built = subprocess.run([sys.executable, str(TOOLS / "build.py")], cwd=ROOT, text=True, capture_output=True)
+    if built.returncode != 0:
+        sys.stderr.write(built.stdout + built.stderr)
+        raise SystemExit("error: tools/build.py failed after the repair")
+
+    git("add", "-A", "--", "catalog.d", "modules.d", "changelog.d", *GENERATED)
+    staged = git("diff", "--cached", "--name-only").stdout.strip()
+    print("staged:", staged.replace("\n", ", ") or "(nothing)")
+    git("commit", "-m", f"fix: rebase removal of {entry['repo']} onto {args.main}")
+    print(f"repaired on {args.main}: removed {entry['repo']}, changelog {log_path.name}")
+    print("push the branch to update the pull request")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description="Re-apply a branch's catalog entry or news post onto main."
@@ -255,6 +313,19 @@ def main(argv=None):
     on_main = main_entries(args.main)
     on_base = main_entries(base)
     added = [full for full in branch_entries if full not in on_main and full not in on_base]
+
+    # A removal PR (tools/remove-repo.py) deletes an entry main still has. It adds
+    # nothing, so it is not an add, and it is repaired by deleting the entry again.
+    removed = [full for full in on_base if full not in branch_entries and full in on_main]
+    if removed and not added:
+        if args.repo:
+            wanted = args.repo.strip().lower().removeprefix("https://github.com/").removesuffix(".git")
+            removed = [full for full in removed if full == wanted]
+            if not removed:
+                raise SystemExit(f"error: {wanted} is not removed on this branch")
+        if len(removed) > 1:
+            raise SystemExit("error: this branch removes several entries; pass --repo:\n  " + "\n  ".join(removed))
+        return repair_removal(args, removed[0])
 
     if args.repo:
         wanted = args.repo.strip().lower().removeprefix("https://github.com/").removesuffix(".git")

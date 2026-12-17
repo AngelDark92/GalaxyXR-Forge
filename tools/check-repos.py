@@ -25,8 +25,16 @@ Usage:
     GITHUB_TOKEN=... python tools/check-repos.py   # avoids the 60/hour limit
     python tools/check-repos.py --strict           # warnings fail as well
     python tools/check-repos.py --only owner/name  # repeatable, for one entry
+    python tools/check-repos.py --report repos.json
 
 Exit code 0 = clean for the selected mode, 1 = at least one failure.
+
+With --report PATH the run writes a JSON report and stops failing for GONE,
+RENAMED and ARCHIVED repos: those are recorded as unavailable so a workflow can
+open an issue for them (tools/sync-dead-repos.py). ERROR (rate limit, network,
+other HTTP) still fails the run and is never reported as unavailable. The report
+has `findings` (unavailable repos with the exact problem), `ok` (checked and
+fine, CASE included) and `errors` (could not tell).
 """
 
 import argparse
@@ -50,6 +58,8 @@ if TOKEN:
 
 FAILING = {"RENAMED", "GONE", "ERROR"}
 WARNING = {"ARCHIVED", "CASE"}
+# States --report records as "unavailable" instead of failing the run.
+UNAVAILABLE = {"GONE", "RENAMED", "ARCHIVED"}
 
 
 def repo_meta(full_name):
@@ -93,11 +103,14 @@ def main(argv=None):
     parser.add_argument("--strict", action="store_true", help="treat warnings as failures")
     parser.add_argument("--only", metavar="OWNER/NAME", action="append",
                         help="check only this repo (repeatable)")
+    parser.add_argument("--report", metavar="PATH",
+                        help="write a JSON report and do not fail for GONE/RENAMED/ARCHIVED repos")
     args = parser.parse_args(argv)
 
     cat = build.load_catalog()
 
     checked = failed = warned = 0
+    findings, ok_repos, error_repos = [], [], []
     for g in cat["groups"]:
         for r in g["repos"]:
             repo = r["repo"]
@@ -105,7 +118,15 @@ def main(argv=None):
                 continue
             meta, status = repo_meta(repo)
             state, detail = classify(repo, meta, status)
+            if state == "ERROR":
+                error_repos.append(repo)
+            elif state in UNAVAILABLE:
+                findings.append({"repo": repo, "problem": f"{state}: {detail}"})
+            else:
+                ok_repos.append(repo)
             is_failure = state in FAILING or (args.strict and state in WARNING)
+            if args.report and state in UNAVAILABLE:
+                is_failure = False
             if is_failure:
                 failed += 1
             elif state in WARNING:
@@ -120,6 +141,14 @@ def main(argv=None):
     }:
         print(f"{'MISSING':<9}{missing}  not in catalog.json")
         failed += 1
+
+    if args.report:
+        report = {"check": "repos", "findings": findings, "ok": ok_repos, "errors": error_repos}
+        with open(args.report, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(report, f, indent=2)
+            f.write("\n")
+        print(f"report: {len(findings)} unavailable, {len(ok_repos)} ok, "
+              f"{len(error_repos)} unclear -> {args.report}")
 
     print(f"\n{checked} repos checked, {failed} failed, {warned} warnings")
     return 1 if failed else 0

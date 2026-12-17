@@ -559,7 +559,7 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
     <div class="side-section">
       <span class="side-label" id="lbl-status">Status</span>
       <div class="chips" role="group" aria-labelledby="lbl-status">
-        <button type="button" class="chip" data-status="new" aria-pressed="false" title="Show only repositories added in the last 5 days. Combines with the other mark filters (AND)."><span class="lbl">New</span><b id="cnt-new">31</b></button>
+        <button type="button" class="chip" data-status="new" aria-pressed="false" title="Show only repositories added in the last 5 days. Combines with the other mark filters (AND)."><span class="lbl">New</span><b id="cnt-new" hidden></b></button>
         <button type="button" class="chip" data-status="fav" aria-pressed="false" title="Show only favourites. Combines with the other mark filters (AND)."><span class="lbl">★ Favourites</span><b id="cnt-fav">0</b></button>
         <button type="button" class="chip" data-status="done" aria-pressed="false" title="Show only repositories already checked or installed. Combines with the other mark filters (AND)."><span class="lbl">✓ Checked</span><b id="cnt-done">0</b></button>
         <button type="button" class="chip" data-status="todo" aria-pressed="false" title="Show only repositories not checked yet. Combines with the other mark filters (AND)."><span class="lbl">☐ To check</span><b id="cnt-todo">99</b></button>
@@ -866,7 +866,7 @@ code{font-family:var(--font-mono);background:var(--surface-2);border:1px solid v
   }
   function setCount(id, n) {
     var el = document.getElementById(id);
-    if (el) el.textContent = n;
+    if (el) { el.textContent = n; el.hidden = false; }
   }
 
   function apply() {

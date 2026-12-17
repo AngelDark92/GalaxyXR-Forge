@@ -3,7 +3,8 @@ name: validate
 # Every pull request must land compliant: the catalog and changelog validate,
 # the generated files match their sources, and the entries it adds or changes
 # answer and keep their name. On main (push, dispatch, daily schedule) every
-# entry must answer and none may be renamed, transferred or gone.
+# entry is checked too; a repo that is gone, renamed, transferred or archived opens
+# a dead-repo issue (tools/sync-dead-repos.py) instead of failing the run.
 
 on:
   pull_request:
@@ -16,6 +17,7 @@ on:
 permissions:
   contents: read
   statuses: write
+  issues: write
 
 jobs:
   catalog:
@@ -33,7 +35,8 @@ jobs:
         run: python tools/build.py --check
 
       # The page's behaviour contracts (theme, layout switch, release dates,
-      # issue forms), the module firmware schema and the news tooling. Stdlib
+      # issue forms), the module firmware schema, the news tooling and the dead-repo
+      # issue sync and removal tools. Stdlib
       # only; the one runtime check uses the node already on the runner and
       # skips without it.
       - name: Site, news and module schema tests
@@ -41,6 +44,7 @@ jobs:
           python -B tools/test_site_contracts.py
           python -B tools/test_news.py
           python -B tools/test_modules_schema.py
+          python -B tools/test_dead_repos.py
 
       - name: Generated files match their sources
         run: |
@@ -52,8 +56,8 @@ jobs:
 
       # A branch is gated on the entries it adds or changes. A repo elsewhere in
       # the catalog that went dead must not block every unrelated PR: the full
-      # checks below still run and warn here, and they fail on main and on the
-      # daily schedule, where the dead entry gets removed.
+      # checks below still run and warn here, and on main and the daily schedule
+      # they open a dead-repo issue for it.
       - name: Catalog entries this branch adds or changes
         id: changed
         if: github.ref != 'refs/heads/main'
@@ -72,26 +76,61 @@ jobs:
           python tools/check-links.py $ONLY
           python tools/check-repos.py $ONLY
 
-      - name: Every catalog URL answers
-        continue-on-error: ${{ github.ref != 'refs/heads/main' }}
+      # Pull requests: an existing entry that went dead only warns. The gate on
+      # the entries the PR touches is the step above.
+      - name: Every catalog URL answers (warning on pull requests)
+        if: github.ref != 'refs/heads/main'
+        continue-on-error: true
         run: |
           python tools/check-links.py && exit 0
-          if [ "$GITHUB_REF" != refs/heads/main ]; then
-            echo "::warning::An existing catalog entry has a dead link (see this step's log). It does not block this PR; remove or fix it on main."
-          fi
+          echo "::warning::An existing catalog entry has a dead link (see this step's log). It does not block this PR; the daily run on main opens an issue for it."
           exit 1
 
-      - name: No renamed, transferred, archived or missing repos
-        continue-on-error: ${{ github.ref != 'refs/heads/main' }}
+      - name: No renamed, transferred, archived or missing repos (warning on pull requests)
+        if: github.ref != 'refs/heads/main'
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python tools/check-repos.py && exit 0
-          if [ "$GITHUB_REF" != refs/heads/main ]; then
-            echo "::warning::An existing catalog repo is renamed, transferred or gone (see this step's log). It does not block this PR; fix it on main."
-          fi
+          echo "::warning::An existing catalog repo is renamed, transferred, archived or gone (see this step's log). It does not block this PR; the daily run on main opens an issue for it."
           exit 1
 
+      # main, daily schedule, manual runs: a repo that answers 404/410, was
+      # renamed, transferred or archived becomes a `dead-repo` issue below instead
+      # of a red run. Anything the checks cannot judge (rate limit, 5xx, network,
+      # a crash) still fails this step: that is not evidence a repo is gone.
+      - name: Check every catalog URL and repo state
+        id: health
+        if: github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          python tools/check-links.py --report links.json
+          links=$?
+          python tools/check-repos.py --report repos.json
+          repos=$?
+          if [ "$links" -ne 0 ] || [ "$repos" -ne 0 ]; then
+            echo "::error::A check could not judge every repo or crashed (links exit $links, repos exit $repos). See the log."
+            exit 1
+          fi
+
+      - name: Open, update and close dead-repo issues
+        if: always() && github.ref == 'refs/heads/main' && steps.health.outcome != 'skipped'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          args=""
+          for kind in links repos; do
+            if [ -f "$kind.json" ]; then args="$args --report $kind.json"; fi
+          done
+          if [ -z "$args" ]; then
+            echo "::error::Neither check wrote a report; no issues synced."
+            exit 1
+          fi
+          python tools/sync-dead-repos.py $args
       # Branch protection requires the "catalog" context on main. A check run from
       # a workflow_dispatch is not attached to the pull request, so publish a commit
       # status as well: protection matches either form, and a status always lands on

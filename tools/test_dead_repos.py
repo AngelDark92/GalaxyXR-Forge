@@ -336,7 +336,8 @@ def copy_repo(dest):
 
 
 def run_py(cwd, *args):
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.com",
+               GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.com")
     return subprocess.run([sys.executable, "-B", *args], cwd=cwd, text=True, capture_output=True, env=env)
 
 

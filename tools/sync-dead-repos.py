@@ -35,6 +35,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -256,6 +257,9 @@ class GitHub:
         _, data = self.call("POST", "/issues", {"title": title, "body": body, "labels": [DEAD_LABEL]})
         return data["number"]
 
+    def pause(self):
+        time.sleep(2)
+
     def comment(self, number, body):
         self.call("POST", f"/issues/{number}/comments", {"body": body})
 
@@ -273,6 +277,28 @@ def entry_path_for(catalog, low):
     return build.repo_path(group_id, entry["repo"]).relative_to(ROOT).as_posix()
 
 
+def settle_create(client, repo, number, tries=8):
+    """Guard against a duplicate when two runs create the same issue at once.
+
+    GitHub's issue list can lag a few seconds behind a create, so a run that
+    starts right after another can miss the new issue. Wait until our issue
+    shows up, then keep the lowest-numbered open issue for the repo and close
+    ours as a duplicate when another one was created first.
+    """
+    for _ in range(tries):
+        marked = [p for p in (parse_issue(i) for i in client.list_issues()) if p]
+        mine = [p for p in marked if p["repo"].lower() == repo.lower() and p["state"] == "open"]
+        if any(p["number"] == number for p in mine):
+            first = min(p["number"] for p in mine)
+            if first == number:
+                return []
+            client.comment(number, f"Duplicate of #{first}, opened by a run at the same time. Closing this one.")
+            client.patch(number, state="closed", state_reason="not_planned")
+            return [f"close  #{number} {repo} (duplicate of #{first})"]
+        client.pause()
+    raise SystemExit(f"error: created issue #{number} for {repo} but it never showed up in the issue list")
+
+
 def apply(actions, client, catalog, raw_issues, dry_run):
     """Carry out the plan. Returns the printed summary lines."""
     bodies = {i["number"]: i.get("body") or "" for i in raw_issues}
@@ -287,6 +313,8 @@ def apply(actions, client, catalog, raw_issues, dry_run):
             body = issue_body(repo, a["text"], entry_path_for(catalog, low))
             number = "(dry run)" if dry_run else client.create_issue(issue_title(repo), body)
             lines.append(f"open   #{number} {repo}")
+            if not dry_run:
+                lines += settle_create(client, repo, number)
         elif op in ("update", "reopen", "body"):
             body = issue_body(repo, a["text"], entry_path_for(catalog, low))
             n = a["number"]

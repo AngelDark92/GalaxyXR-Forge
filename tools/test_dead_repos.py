@@ -117,6 +117,12 @@ class FakeClient:
         self.comments = []
         self.next = 1
 
+    def list_issues(self):
+        return list(self.issues)
+
+    def pause(self):
+        self.pauses = getattr(self, "pauses", 0) + 1
+
     def create_issue(self, title, body):
         n = self.next
         self.next += 1
@@ -173,6 +179,34 @@ class RunTests(unittest.TestCase):
         self.assertEqual(len(client.issues), 1)
         self.assertEqual(client.issues[0]["state"], "open")
         self.assertNotIn("forge-closed-by", client.issues[0]["body"])
+
+    def test_a_concurrent_run_that_created_first_wins(self):
+        # The planner saw no issue, but another run created #1 meanwhile.
+        client = FakeClient()
+        other = sync.issue_body("a/one", "- Repo check: GONE", "catalog.d/tools/a__one.json")
+        client.issues.append({"number": 1, "state": "open", "title": "x", "body": other})
+        client.next = 2
+        acts = sync.plan({"a/one": ("a/one", "- Repo check: GONE")}, set(), catalog_with_paths(), [])
+        lines = sync.apply(acts, client, catalog_with_paths(), [], dry_run=False)
+        self.assertEqual([i["state"] for i in client.issues], ["open", "closed"])
+        self.assertIn("duplicate of #1", lines[-1])
+        self.assertEqual(len(client.comments), 1)
+
+    def test_waits_until_the_new_issue_is_listed(self):
+        class Lagging(FakeClient):
+            def __init__(self):
+                super().__init__()
+                self.calls = 0
+
+            def list_issues(self):
+                self.calls += 1
+                return [] if self.calls < 3 else list(self.issues)
+
+        client = Lagging()
+        acts = sync.plan({"a/one": ("a/one", "- x")}, set(), catalog_with_paths(), [])
+        sync.apply(acts, client, catalog_with_paths(), [], dry_run=False)
+        self.assertEqual(client.pauses, 2)
+        self.assertEqual([i["state"] for i in client.issues], ["open"])
 
     def test_dry_run_changes_nothing(self):
         client = FakeClient()

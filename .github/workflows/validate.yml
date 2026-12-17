@@ -19,6 +19,12 @@ permissions:
   statuses: write
   issues: write
 
+# Runs on main (push, schedule, manual) queue one after another, so two of them
+# never sync dead-repo issues at the same time. Every other run gets its own group.
+concurrency:
+  group: validate-${{ github.ref == 'refs/heads/main' && 'main' || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   catalog:
     runs-on: ubuntu-latest

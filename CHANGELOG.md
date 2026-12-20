@@ -2,6 +2,10 @@
 
 Catalog changes, newest first. Generated from [`changelog.d/`](changelog.d/) by `tools/build.py` — never edit this file by hand.
 
+## 2026-12-20 — gxr-pogo-pd-patch added
+
+- Added compdoge/gxr-pogo-pd-patch to Foundations & Upstreams (issue #46).
+
 ## 2026-12-15 — Added 20 Galaxy XR repositories
 
 - Added lightofmysoul/samsung_kernel_galaxy_xr to Root & Kernel.

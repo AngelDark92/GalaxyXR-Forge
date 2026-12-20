@@ -4,7 +4,7 @@
 
 **Every community repo for the Samsung Galaxy XR (SM-I610) in one place: root tools, KernelSU modules, streaming drivers, app patches, ports and diagnostics.**
 
-[![community repos](https://img.shields.io/badge/community_repos-99-orange?style=flat-square)](#catalog)
+[![community repos](https://img.shields.io/badge/community_repos-100-orange?style=flat-square)](#catalog)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2ea44f?style=flat-square)](#suggest-a-repo)
 [![GitHub stars](https://img.shields.io/github/stars/AngelDark92/GalaxyXR-Forge?style=flat-square&label=star)](https://github.com/AngelDark92/GalaxyXR-Forge)
 [![last commit](https://img.shields.io/github/last-commit/AngelDark92/GalaxyXR-Forge?style=flat-square)](https://github.com/AngelDark92/GalaxyXR-Forge/commits/main)
@@ -19,7 +19,7 @@
 
 ---
 
-Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-I610`, Android XR): root and kernel tooling, KernelSU modules, PC VR streaming drivers, patched and ported apps, emulation, and diagnostics. Curated `2026-12-15` — 99 repos in 10 groups.
+Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-I610`, Android XR): root and kernel tooling, KernelSU modules, PC VR streaming drivers, patched and ported apps, emulation, and diagnostics. Curated `2026-12-20` — 100 repos in 10 groups.
 
 <a id="catalog"></a>
 
@@ -181,6 +181,7 @@ Community-maintained index of projects built for the **Samsung Galaxy XR** (`SM-
 
 | Repository | What it does |
 | --- | --- |
+| **[compdoge/gxr-pogo-pd-patch](https://github.com/compdoge/gxr-pogo-pd-patch)**<br>![stars](https://img.shields.io/github/stars/compdoge/gxr-pogo-pd-patch?style=flat-square) | Unofficial scripts and research for an owned Galaxy XR (SM-I610). |
 | **[CreoleVR/QuestLHSync](https://github.com/CreoleVR/QuestLHSync)**<br>![stars](https://img.shields.io/github/stars/CreoleVR/QuestLHSync?style=flat-square) ![release](https://img.shields.io/github/v/release/CreoleVR/QuestLHSync?include_prereleases&style=flat-square&label=release) | QuestLHSync project aligning Lighthouse devices to a headset's own camera tracking, with Galaxy XR support. |
 | **[diabl0w/KernelSU](https://github.com/diabl0w/KernelSU)**<br>![stars](https://img.shields.io/github/stars/diabl0w/KernelSU?style=flat-square) ![release](https://img.shields.io/github/v/release/diabl0w/KernelSU?include_prereleases&style=flat-square&label=release) | KernelSU fork with the samsung-v1.0 branch that KernelSU-GXR builds on. |
 | **[GodotVR/godot_openxr_vendors](https://github.com/GodotVR/godot_openxr_vendors)**<br>![stars](https://img.shields.io/github/stars/GodotVR/godot_openxr_vendors?style=flat-square) | Godot 4 OpenXR vendors plugin, including the Android XR extensions used on Galaxy XR. |
@@ -236,12 +237,12 @@ This repo is agent-ready. Start with [`AGENTS.md`](AGENTS.md); [`catalog.json`](
 
 ## Changelog
 
+- `2026-12-20` — gxr-pogo-pd-patch added
 - `2026-12-15` — Added 20 Galaxy XR repositories
 - `2026-12-15` — Added Official Android XR SDK & samples group and 9 repositories
 - `2026-12-15` — gxr-root-modules records added
 - `2026-12-14` — Removed a repository that no longer exists
 - `2026-12-14` — galaxyxr-boundary-radius added
-- `2026-12-12` — Removed two repositories that no longer exist
 
 Full history: [`CHANGELOG.md`](CHANGELOG.md) · [site Changelog tab](https://angeldark92.github.io/GalaxyXR-Forge/#changelog).
 
@@ -251,4 +252,4 @@ Full history: [`CHANGELOG.md`](CHANGELOG.md) · [site Changelog tab](https://ang
 - Rooting and module installation carry risk; read the owning project's docs first.
 - No game files, firmware dumps or proprietary binaries are distributed here.
 
-<div align="center"><sub>Curated 2026-12-15 · 99 repos</sub></div>
+<div align="center"><sub>Curated 2026-12-20 · 100 repos</sub></div>

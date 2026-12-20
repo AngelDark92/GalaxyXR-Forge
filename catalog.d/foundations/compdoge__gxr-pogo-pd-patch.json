@@ -1,0 +1,9 @@
+{
+  "repo": "compdoge/gxr-pogo-pd-patch",
+  "url": "https://github.com/compdoge/gxr-pogo-pd-patch",
+  "about": "Unofficial scripts and research for an owned Galaxy XR (SM-I610).",
+  "license": null,
+  "release": null,
+  "added": "2026-12-20",
+  "tags": ["android", "firmware-patch", "galaxy-xr", "pogo-pin"]
+}

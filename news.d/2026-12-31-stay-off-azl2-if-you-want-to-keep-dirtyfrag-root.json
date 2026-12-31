@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-31",
+  "title": "Stay off AZL2 if you want to keep DirtyFrag root",
+  "kind": "community",
+  "summary": "DirtyFrag root does not work on Galaxy XR firmware I610UES4AZL2. Rooted users should hold the update.",
+  "body": [
+    "DirtyFrag root isn't compatible with AZL2, the new Galaxy XR firmware. If you rely on root, don't install the update. The full build number is `I610UES4AZL2`, and Samsung's changelog dates it 21 December 2026 with the 5 December security patch.",
+    "Staying put is the safe choice for now. The booinspace build we covered in November was made for `I610UES3AZJ2` only, and its README says it doesn't establish support for later updates. DirtyFrag root also disappears on every full reboot, so you need the exploit to work again each time you restart. On AZL2 it won't.",
+    "Don't count on rolling back if you update by mistake. The digit after `UES` goes from 3 to 4 in this release, and Samsung devices normally refuse firmware with a lower number there.",
+    "To keep the update from installing itself, booinspace publishes a small app called XR Update Hold. It disables Samsung's two update agents and turns off automatic update scheduling. You'll need working root to switch the hold on, so set it up while you're still on AZJ2. Its author doesn't claim it blocks every possible update prompt, so read before you tap.",
+    "There is a cost to waiting: you'll miss the December security fixes. If you don't use root, there's no reason in this post to skip AZL2."
+  ],
+  "repo": "booinspace/galaxyxr-root",
+  "links": [
+    {
+      "label": "Samsung's Galaxy XR update history",
+      "url": "https://doc.samsungmobile.com/SM-I610/036371251209/wel.html"
+    },
+    {
+      "label": "XR Update Hold: install and usage",
+      "url": "https://github.com/booinspace/galaxyxr-root/blob/main/apps/update-control/README.md"
+    },
+    {
+      "label": "AZJ2 root build",
+      "url": "https://github.com/booinspace/galaxyxr-root"
+    }
+  ],
+  "author": "AngelDark92"
+}

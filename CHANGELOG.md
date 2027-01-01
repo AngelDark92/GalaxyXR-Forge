@@ -2,6 +2,10 @@
 
 Catalog changes, newest first. Generated from [`changelog.d/`](changelog.d/) by `tools/build.py` — never edit this file by hand.
 
+## 2027-01-01 — DroidDeck removed
+
+- Removed Droid-Deck/DroidDeck from Games & Emulation: the repository is unavailable (issue #49).
+
 ## 2026-12-20 — gxr-pogo-pd-patch added
 
 - Added compdoge/gxr-pogo-pd-patch to Foundations & Upstreams (issue #46).
